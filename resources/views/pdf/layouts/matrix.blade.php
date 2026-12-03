@@ -2,14 +2,14 @@
     $cols = $isLandscape ? 4 : 3;
     $rows = (int) ceil(12 / $cols);
     $availH = $pageBounds['height'];
-    $reservedH = $isLandscape ? 136 : 148;
+    $reservedH = $isLandscape ? 124 : 140;
     $cardH = (int) floor(($availH - $reservedH - (($rows - 1) * 5)) / $rows);
     $cellHeight = max(10, (int) floor(($cardH - 30) / 6) - 4);
     $maxEvents = $cellHeight >= 22 ? 3 : ($cellHeight >= 14 ? 2 : 1);
     $monthRows = array_chunk($months, $cols);
 @endphp
 <!doctype html>
-<html lang="en">
+<html lang="{{ $lang }}">
 <head>
 <meta charset="utf-8">
 <style>
@@ -33,21 +33,19 @@
 </style>
 </head>
 <body>
-<div class="page-bg"></div>
-
 @include('pdf.partials.theme-ribbon')
 <table class="doc-header">
     <tr>
         <td>
-            <p class="kicker">Yearly planner · {{ $year }}</p>
-            <h1 class="doc-title">{{ $planner['title'] ?: 'Untitled year' }}</h1>
-            @if ($planner['subtitle'] || $planner['description'])
-                <p class="doc-subtitle">{{ $planner['subtitle'] ?: $planner['description'] }}</p>
+            <p class="kicker">{{ $i18n['yearly_planner'] }} · {{ $year }}</p>
+            <h1 class="doc-title">{{ $planner['displayTitle'] }}</h1>
+            @if ($planner['displaySubtitle'])
+                <p class="doc-subtitle">{{ $planner['displaySubtitle'] }}</p>
             @endif
         </td>
         <td class="doc-header-right">
             @if ($planner['owner'])
-                <span>Prepared for</span>
+                <span>{{ $i18n['prepared_for'] }}</span>
                 <strong>{{ $planner['owner'] }}</strong>
             @endif
         </td>

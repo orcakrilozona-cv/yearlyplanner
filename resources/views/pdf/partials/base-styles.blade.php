@@ -1,6 +1,9 @@
+@php
+    $isMy = ($lang ?? 'en') === 'my';
+@endphp
 @page {
     margin: {{ $pageBounds['margin'] }}pt;
-    size: {{ $paperSize }} {{ $orientation }};
+    background-color: {{ $theme['paper'] }};
 }
 * {
     box-sizing: border-box;
@@ -9,18 +12,10 @@ html, body {
     margin: 0;
     padding: 0;
     color: {{ $theme['ink'] }};
-    background: {{ $theme['paper'] }};
+    background-color: {{ $theme['paper'] }};
     font-family: {{ $theme['bodyFont'] }};
-    font-size: 7pt;
-}
-.page-bg {
-    position: fixed;
-    top: -{{ $pageBounds['margin'] + 2 }}pt;
-    left: -{{ $pageBounds['margin'] + 2 }}pt;
-    right: -{{ $pageBounds['margin'] + 2 }}pt;
-    bottom: -{{ $pageBounds['margin'] + 2 }}pt;
-    background: {{ $theme['paper'] }};
-    z-index: -10;
+    font-size: {{ $isMy ? '7.2pt' : '7pt' }};
+    line-height: {{ $isMy ? '1.42' : '1.25' }};
 }
 .theme-ribbon {
     width: 100%;
@@ -36,7 +31,7 @@ html, body {
 .doc-header {
     width: 100%;
     border-collapse: collapse;
-    background: {{ $theme['header'] }};
+    background-color: {{ $theme['header'] }};
     color: {{ $theme['headerText'] }};
     border-bottom: 2.5pt solid {{ $theme['ribbon'][2] ?? $theme['accent'] }};
 }
@@ -59,38 +54,38 @@ html, body {
 .kicker {
     margin: 0 0 3pt;
     color: {{ $theme['accent'] }};
-    font-size: 6pt;
+    font-size: {{ $isMy ? '6.6pt' : '6pt' }};
     font-weight: bold;
-    letter-spacing: 1.2pt;
-    text-transform: uppercase;
+    letter-spacing: {{ $isMy ? '0' : '1.2pt' }};
+    text-transform: {{ $isMy ? 'none' : 'uppercase' }};
 }
 .doc-title {
     margin: 0;
     font-family: {{ $theme['displayFont'] }};
-    font-size: 17pt;
-    line-height: 1.05;
+    font-size: {{ $isMy ? '16pt' : '17pt' }};
+    line-height: {{ $isMy ? '1.3' : '1.05' }};
     color: {{ $theme['headerText'] }};
 }
 .doc-subtitle {
     margin: 4pt 0 0;
     color: {{ $theme['headerMuted'] }};
     font-size: 7.2pt;
-    line-height: 1.3;
+    line-height: {{ $isMy ? '1.45' : '1.3' }};
 }
 .month-card {
     border: 0.6pt solid {{ $theme['grid'] }};
-    background: {{ $theme['paper'] }};
+    background-color: {{ $theme['paper'] }};
 }
 .month-card-head {
     width: 100%;
     border-collapse: collapse;
-    background: {{ $theme['monthHeaderBg'] }};
+    background-color: {{ $theme['monthHeaderBg'] }};
     border-bottom: 1.4pt solid {{ $theme['accent'] }};
 }
 .month-card-head td {
     padding: 3.5pt 5pt;
     font-family: {{ $theme['displayFont'] }};
-    font-size: 8pt;
+    font-size: {{ $isMy ? '8.2pt' : '8pt' }};
     font-weight: bold;
     color: {{ $theme['ink'] }};
 }
@@ -103,17 +98,16 @@ html, body {
 }
 .season-tag {
     display: inline-block;
-    margin-right: 3pt;
     padding: 0.5pt 3pt;
     border-radius: 2pt;
     color: #ffffff;
-    font-size: 4.5pt;
+    font-size: {{ $isMy ? '5pt' : '4.5pt' }};
     font-weight: bold;
-    letter-spacing: 0.4pt;
+    letter-spacing: {{ $isMy ? '0' : '0.4pt' }};
     vertical-align: middle;
 }
 .cal-table td.is-christmas-day {
-    background: #fdf0d5;
+    background-color: #fdf0d5;
     border-top: 1pt solid #d4a038;
 }
 .cal-table {
@@ -125,10 +119,10 @@ html, body {
     padding: 2.5pt 1pt;
     border-bottom: 0.4pt solid {{ $theme['grid'] }};
     color: {{ $theme['muted'] }};
-    font-size: 5pt;
+    font-size: {{ $isMy ? '5.4pt' : '5pt' }};
     font-weight: bold;
     text-align: center;
-    text-transform: uppercase;
+    text-transform: {{ $isMy ? 'none' : 'uppercase' }};
 }
 .cal-table th.is-weekend {
     color: {{ $theme['accent'] }};
@@ -139,20 +133,19 @@ html, body {
     border-top: 0.35pt solid {{ $theme['grid'] }};
     border-right: 0.35pt solid {{ $theme['grid'] }};
     vertical-align: top;
-    overflow: hidden;
 }
 .cal-table td:last-child {
     border-right: 0;
 }
 .cal-table td.is-weekend {
-    background: {{ $theme['weekendBg'] }};
+    background-color: {{ $theme['weekendBg'] }};
 }
 .cal-day-num {
     display: block;
     font-size: 5.5pt;
     font-weight: bold;
     color: {{ $theme['ink'] }};
-    line-height: 1.1;
+    line-height: 1.15;
 }
 .cal-day-num.muted {
     color: {{ $theme['muted'] }};
@@ -161,25 +154,22 @@ html, body {
     margin-top: 1.5pt;
     padding: 1pt 2pt;
     border-left: 1.6pt solid {{ $theme['accent'] }};
-    background: {{ $theme['accentSoft'] }};
+    background-color: {{ $theme['accentSoft'] }};
     color: {{ $theme['ink'] }};
-    font-size: 4.3pt;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
+    font-size: {{ $isMy ? '4.8pt' : '4.3pt' }};
+    line-height: {{ $isMy ? '1.3' : '1.15' }};
 }
 .chip-detail {
     display: block;
     margin-top: 1pt;
     color: {{ $theme['muted'] }};
-    font-size: 4.5pt;
-    white-space: normal;
-    line-height: 1.2;
+    font-size: {{ $isMy ? '4.8pt' : '4.5pt' }};
+    line-height: {{ $isMy ? '1.3' : '1.2' }};
 }
 .chip-more {
     margin-top: 1pt;
     color: {{ $theme['accent'] }};
-    font-size: 4.2pt;
+    font-size: 4.3pt;
     font-weight: bold;
 }
 .notes-table {
@@ -193,22 +183,21 @@ html, body {
     padding: 5.5pt 7pt;
     border: 0.6pt solid {{ $theme['grid'] }};
     border-top: 2pt solid {{ $theme['accent'] }};
-    background: {{ $theme['noteBg'] }};
+    background-color: {{ $theme['noteBg'] }};
     vertical-align: top;
 }
 .notes-table h3 {
     margin: 0 0 3pt;
     color: {{ $theme['muted'] }};
-    font-size: 5.5pt;
-    letter-spacing: 0.7pt;
-    text-transform: uppercase;
+    font-size: {{ $isMy ? '6.2pt' : '5.5pt' }};
+    letter-spacing: {{ $isMy ? '0' : '0.7pt' }};
+    text-transform: {{ $isMy ? 'none' : 'uppercase' }};
 }
 .notes-table p {
     margin: 0;
     color: {{ $theme['ink'] }};
     font-size: 6.2pt;
-    line-height: 1.35;
-    white-space: pre-wrap;
+    line-height: {{ $isMy ? '1.45' : '1.35' }};
 }
 .notes-empty {
     color: {{ $theme['muted'] }} !important;
@@ -219,7 +208,7 @@ html, body {
     padding-top: 4pt;
     border-top: 0.5pt solid {{ $theme['grid'] }};
     color: {{ $theme['muted'] }};
-    font-size: 5.8pt;
+    font-size: {{ $isMy ? '6.2pt' : '5.8pt' }};
 }
 .legend-item {
     display: inline-block;

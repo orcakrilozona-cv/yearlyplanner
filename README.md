@@ -1,10 +1,11 @@
 # Yearly Planner
 
-A privacy-first, open-access yearly planner and printable PDF studio built with **Laravel 13**, **Blade**, **Alpine.js**, **Tailwind CSS v4**, **PostgreSQL**, and **Dompdf**.
+A privacy-first, open-access, bilingual (**English / မြန်မာ**) yearly planner and printable PDF studio built with **Laravel 13**, **Blade**, **Alpine.js**, **Tailwind CSS v4**, **PostgreSQL**, and **mPDF**.
 
 **Author:** Yan Naing Myint  
 **Facebook:** https://www.facebook.com/yannaingcw  
 **Repository:** https://github.com/orcakrilozona-cv/yearlyplanner
+**License:** [MIT License](LICENSE)
 
 Users plan directly in their browser with zero accounts or server-side user storage, and can export print-ready multi-layout PDFs on demand without persisting personal planner content on the server.
 
@@ -15,8 +16,9 @@ Users plan directly in their browser with zero accounts or server-side user stor
 - **Zero-account, browser-resident workspace**: Planner state is automatically persisted to browser `localStorage` (`yearly-planner.v2`, with automatic migration from `yearly-planner.v1`) and detects concurrent edits across tabs via the `storage` event.
 - **Three planner & PDF layouts**:
   - **Matrix**: All 12 months in a single-page overview (`4×3` in landscape, `3×4` in portrait for PDF).
-  - **Quarterly**: Q1–Q4 breakdown (`2` quarters per page across `2` pages in PDF) with quarter focus filters in the UI.
-  - **Monthly**: A cover page with a 12-month index followed by 12 dedicated monthly spreads, detailed event notes, seasonal tags (`WIN`, `SPR`, `SUM`, `AUT`), and a month agenda sidebar in the UI.
+  - **Quarterly**: Q1–Q4 breakdown (`2` quarters per page across `2` pages in PDF) with quarter focus fields, quarter focus filters in the UI, and per-quarter highlights & key dates in PDF.
+  - **Monthly**: A cover page with a 12-month index and yearly overview followed by 12 dedicated monthly spreads featuring per-month editable focus, monthly goals & priorities, monthly notes & reflection, and chronological month agendas in both UI and PDF.
+- **Bilingual UI & PDF exports (`EN` / `မြန်မာ`)**: Topbar language switcher translates the entire interface, calendar labels, themes, holiday presets, and PDF outputs between English and Burmese (with `Pyidaungsu` Unicode font shaping via `mPDF`).
 - **Full calendar customization**:
   - Supports any year from `1900` to `2200` (with leap-year calculations and day-of-year progress tracking).
   - Configurable **Monday** or **Sunday** week start, with ISO / Sunday week numbers.
@@ -37,7 +39,7 @@ Users plan directly in their browser with zero accounts or server-side user stor
     - `global` — International Observances
 - **Client-side JSON backup & restore**: Export and re-import planner state (`yearly-planner-{year}.json`, up to 5 MiB) entirely in the browser using `Blob` and `FileReader`.
 - **Universal calendar export**: Download a local RFC 5545-compatible `.ics` file containing planned events and currently loaded read-only holiday overlays for import into Google Calendar, Apple Calendar, Outlook, and other calendar applications. No calendar export data is sent to the server.
-- **Stateless PDF export**: Generates **A4**, **A3**, or **Letter** PDFs in **landscape** or **portrait** orientation via `barryvdh/laravel-dompdf`.
+- **Stateless PDF export**: Generates **A4**, **A3**, or **Letter** PDFs in **landscape** or **portrait** orientation via `mpdf/mpdf` (`MpdfPlannerPdfService`) with OpenType Myanmar script shaping. Requests are limited to 2 MiB by default (`PDF_EXPORT_MAX_BYTES`), with at most two concurrent renders by default (`PDF_EXPORT_MAX_CONCURRENT`).
 - **Keyboard shortcuts**: `/` (focus search), `1` / `2` / `3` (switch Matrix / Quarterly / Monthly layout), `t` (jump to today), `n` (add entry).
 
 ---
@@ -51,8 +53,8 @@ Yearly Planner is designed so personal planning content is never stored on the s
    - Validated by `ExportPlannerRequest` with strict field allowlisting, real calendar date checks, year range checks (`1900–2200`), and collection caps (`20` categories, `1,000` events, `500` holidays).
    - Validation failures throw an immediate JSON `422` response so rejected planner payloads are never flashed into Laravel session state.
    - `PreventRequestBodyLogging` middleware clears `$request->request` and JSON parameter bags in a `finally` block after the request finishes.
-   - Server-side `DompdfPlannerPdfService` overrides `theme_variables` from the active `PlannerTheme` record and resolves `holidays` from the active `HolidayPreset` when `holiday_preset` is selected (preventing tampered client colors, titles, or dates).
-   - Dompdf runs with `isRemoteEnabled => false`, `isPhpEnabled => false`, and `isJavascriptEnabled => false`, and streams the PDF directly with `Cache-Control: no-store, private`.
+   - Server-side `MpdfPlannerPdfService` overrides `theme_variables` from the active `PlannerTheme` record and resolves `holidays` from the active `HolidayPreset` when `holiday_preset` is selected (preventing tampered client colors, titles, or dates).
+   - `LimitPdfRequestBody` rejects declared export bodies over the configured 2 MiB default before validation or rendering, and `LimitPdfConcurrency` caps simultaneous mPDF renders when the cache store supports locks.
 3. **Anonymous aggregate metrics only**: PostgreSQL stores only seeded themes, read-only holiday presets, and anonymous daily export counts (`export_metrics` keyed by `theme_slug`, `layout_type`, `paper_size`, and `exported_date`).
 4. **HTTP security & rate limiting**:
    - `SecurityHeaders` middleware sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, a `Content-Security-Policy`, and HSTS on production HTTPS requests.
@@ -62,8 +64,9 @@ Yearly Planner is designed so personal planning content is never stored on the s
 
 ## Tech Stack
 
-- **Backend**: PHP `^8.3`, Laravel `^13.17`, `barryvdh/laravel-dompdf` `^3.1`
+- **Backend**: PHP `^8.3`, Laravel `^13.17`, `mpdf/mpdf` `^8.3`
 - **Frontend**: Blade, Alpine.js `^3.17.6`, Tailwind CSS `^4.0.0`, Vite `^8.0.0`
+- **Typography**: `Pyidaungsu` (`2.5.3` Regular & Bold) for Myanmar Unicode PDF shaping, `Instrument Sans` via Bunny Fonts
 - **Database**: PostgreSQL (intended production store) / SQLite (supported for local dev & PHPUnit tests)
 - **Tooling**: PHPUnit `^12.5`, Node.js built-in test runner (`node --test`), Laravel Pint `^1.27`
 
@@ -76,7 +79,7 @@ Yearly Planner is designed so personal planning content is never stored on the s
 
 ## Requirements
 
-- PHP `>= 8.3` with standard Laravel extensions (`pdo_pgsql` and/or `pdo_sqlite`, `mbstring`, `xml`, `gd`/`dom` for Dompdf)
+- PHP `>= 8.3` with standard Laravel extensions (`pdo_pgsql` and/or `pdo_sqlite`, `mbstring`, `xml`, and the extensions required by mPDF)
 - Composer
 - Node.js & npm
 - PostgreSQL (or SQLite for local development)
@@ -141,6 +144,7 @@ Copy `.env.example` to `.env` (if not already provisioned by your platform), gen
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://planner.example.com
+TRUSTED_PROXIES=10.0.0.0/8,192.168.0.0/16
 
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
@@ -156,9 +160,15 @@ REDIS_HOST=127.0.0.1
 REDIS_PORT=6379
 REDIS_PASSWORD=null
 
-# Use a durable/shared session driver if cross-request session state (e.g. CSRF tokens across workers) is required
-SESSION_DRIVER=cookie
+# Use a durable/shared session driver so CSRF tokens work across workers
+SESSION_DRIVER=redis
+SESSION_STORE=redis
 SESSION_SECURE_COOKIE=true
+
+PDF_EXPORT_MAX_BYTES=2097152
+PDF_EXPORT_MAX_CONCURRENT=2
+PDF_EXPORT_LOCK_SECONDS=120
+# PDF_EXPORT_TEMP_DIR=/absolute/private/path (optional; default: storage/app/private/mpdf)
 
 LOG_CHANNEL=daily
 LOG_LEVEL=warning
@@ -177,9 +187,10 @@ php artisan optimize
 ### 4. Permissions, web server & reverse proxy
 
 - Point your web server's document root (Nginx / Apache / FrankenPHP / Caddy) to the `public/` directory and pass PHP requests to PHP-FPM (`>= 8.3`).
-- Ensure `storage/` (including `storage/fonts/` used by Dompdf's font cache) and `bootstrap/cache/` are writable by the PHP process user.
+- Ensure `storage/`, `storage/app/private/mpdf/`, and `bootstrap/cache/` are writable by the PHP process user. The mPDF temporary directory is created or secured with owner-only permissions and must remain outside the public web root.
 - Serve the application over **HTTPS** (`SecurityHeaders` automatically sends `Strict-Transport-Security` when `APP_ENV=production` and `$request->isSecure()` is true).
-- When running behind a reverse proxy or load balancer, configure trusted proxies in `bootstrap/app.php` (`$middleware->trustProxies(...)`) so HTTPS detection and per-IP rate limiting (`planner-export`, `holiday-presets`) see real client IPs.
+- When running behind a reverse proxy or load balancer, set `TRUSTED_PROXIES` to the proxy CIDRs or addresses in `.env`; do not use `*` unless every network path to the application is controlled. This configures HTTPS detection and per-IP rate limiting (`planner-export`, `holiday-presets`) to use the intended client information.
+- Set `PDF_EXPORT_MAX_BYTES` no higher than the web server/PHP `post_max_size`; the application rejects larger declared request bodies before PDF rendering. Keep the default shared cache store (`redis` or database) for rate limiting and the PDF concurrency funnel.
 - Configure an explicit log rotation/retention policy and back up PostgreSQL regularly (verifying restoration). Generated PDFs and planner payloads are intentionally never cached or persisted.
 
 ---
@@ -190,7 +201,7 @@ php artisan optimize
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `planner.index` | `web`, `SecurityHeaders` | Renders the browser-resident planner workspace with cached active themes and holiday preset catalog. |
 | `GET` | `/api/presets/holidays/{code}/{year?}` | `api.presets.holidays` | `web`, `throttle:holiday-presets` | Returns read-only, year-resolved holiday JSON (`mm`, `sg`, `us`, `global`; `year` `1900`–`2200`, defaulting to current year) with `Cache-Control: public, max-age=3600, s-maxage=3600`. |
-| `POST` | `/export/pdf` | `planner.export` | `web`, `throttle:planner-export`, `PreventRequestBodyLogging` | Validates planner payload and streams a stateless PDF download (`matrix`, `quarterly`, or `monthly`) with `Cache-Control: no-store, private`. |
+| `POST` | `/export/pdf` | `planner.export` | `web`, `PreventRequestBodyLogging`, `throttle:planner-export`, `LimitPdfRequestBody`, `LimitPdfConcurrency` | Validates planner payload and streams a stateless PDF download (`matrix`, `quarterly`, or `monthly`) with a 2 MiB default body cap, bounded concurrent rendering, and `Cache-Control: no-store, private`. |
 | `GET` | `/up` | — | — | Built-in Laravel health check endpoint. |
 
 Calendar `.ics` export is intentionally browser-only: use **Style & workspace settings → Export .ics**. The generated file contains all currently active events and loaded holiday overlays for the selected year and is never uploaded to the application.
@@ -229,7 +240,7 @@ app/
 │   └── PlannerTheme.php
 ├── Providers/AppServiceProvider.php         # Service bindings & rate limiters
 └── Services/
-    ├── DompdfPlannerPdfService.php          # Stateless PDF generation & metric tracking
+    ├── MpdfPlannerPdfService.php            # Stateless mPDF generation & metric tracking
     ├── HolidayCalculator.php                # Rule-based & year-specific date resolver
     ├── HolidayPresetService.php             # Cached preset catalog & resolution
     └── PdfPlannerViewBuilder.php            # Theme colors, contrast, and calendar grid builder
@@ -245,7 +256,7 @@ resources/
 └── views/
     ├── layouts/app.blade.php
     ├── planner/                             # Main workspace, month cards, notes, modals
-    └── pdf/                                 # Dompdf templates for matrix, quarterly, and monthly layouts
+    └── pdf/                                 # mPDF templates for matrix, quarterly, and monthly layouts
 routes/
 └── web.php                                  # Application routes
 tests/
@@ -276,3 +287,53 @@ Code formatting can be checked with Laravel Pint:
 ```sh
 ./vendor/bin/pint --test
 ```
+
+---
+
+## License & Credits
+
+### License
+
+This project is licensed under the **[MIT License](LICENSE)** ([OSI MIT License](https://opensource.org/license/MIT)) — Copyright © 2026 [Yan Naing Myint](https://www.facebook.com/yannaingcw).
+
+### AI Credits
+
+- **[Claude Fable 5.2](https://www.anthropic.com)** — Anthropic
+- **[Gemini Hydrogen](https://deepmind.google/technologies/gemini/)** — Google DeepMind
+
+### Core Tech Stack & Typography
+
+- **[PHP](https://www.php.net)** (`^8.3`) — Server-side runtime
+- **[Laravel](https://laravel.com)** (`^13.17`) — Application framework
+- **[PostgreSQL](https://www.postgresql.org)** — Production system database
+- **[SQLite](https://www.sqlite.org)** — Local development & test database
+- **[Pyidaungsu Font](https://www.mcf.org.mm/pyidaungsu-font)** (`2.5.3` Regular & Bold) — Myanmar Unicode typography for PDF exports
+- **[Bunny Fonts — Instrument Sans](https://fonts.bunny.net)** — Interface typography
+
+### Composer Packages
+
+| Package | Version | Scope | Link |
+| :--- | :--- | :--- | :--- |
+| `laravel/framework` | `^13.17` | Production | https://laravel.com |
+| `mpdf/mpdf` | `^8.3` | Production | https://mpdf.github.io |
+| `laravel/tinker` | `^3.0` | Production | https://github.com/laravel/tinker |
+| `phpunit/phpunit` | `^12.5.12` | Dev | https://phpunit.de |
+| `laravel/pint` | `^1.27` | Dev | https://laravel.com/docs/pint |
+| `laravel/boost` | `^2.11` | Dev | https://github.com/laravel/boost |
+| `laravel/pail` | `^1.2.5` | Dev | https://github.com/laravel/pail |
+| `laravel/pao` | `^1.0.6` | Dev | https://github.com/laravel/pao |
+| `fakerphp/faker` | `^1.23` | Dev | https://fakerphp.github.io |
+| `mockery/mockery` | `^1.6` | Dev | https://github.com/mockery/mockery |
+| `nunomaduro/collision` | `^8.6` | Dev | https://github.com/nunomaduro/collision |
+
+### npm Packages
+
+| Package | Version | Scope | Link |
+| :--- | :--- | :--- | :--- |
+| `alpinejs` | `^3.17.6` | Runtime | https://alpinejs.dev |
+| `tailwindcss` | `^4.0.0` | Dev | https://tailwindcss.com |
+| `@tailwindcss/vite` | `^4.0.0` | Dev | https://tailwindcss.com |
+| `vite` | `^8.0.0` | Dev | https://vite.dev |
+| `laravel-vite-plugin` | `^3.1` | Dev | https://laravel.com/docs/vite |
+| `concurrently` | `^10.0.3` | Dev | https://github.com/open-cli-tools/concurrently |
+| `@laravel/multiplex` | `^0.4.1` | Optional | https://www.npmjs.com/package/@laravel/multiplex |

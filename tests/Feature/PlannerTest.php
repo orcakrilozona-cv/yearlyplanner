@@ -21,8 +21,33 @@ class PlannerTest extends TestCase
         $response->assertSee('Yearly Planner');
         $response->assertSee('Executive Minimalist');
         $response->assertSee('Christmas');
-        $response->assertSee("openDialog('backup-dialog')", false);
+        $response->assertDontSee('Try sample year');
+        $response->assertSee("setLanguage('my')", false);
+        $response->assertSee('stepYear(-1)', false);
+        $response->assertSee('stepYear(1)', false);
+        $response->assertSee('quarterNote(quarter.label).notes', false);
+        $response->assertSee('class="studio-hero"', false);
+        $response->assertSee('class="hero-backdrop-decor"', false);
+        $response->assertSee('class="canvas-corners"', false);
+        $response->assertSee('class="christmas-lights"', false);
+        $response->assertSee('class="season-emblem"', false);
+        $response->assertSee('class="notes-flourish"', false);
+        $response->assertSee('class="canvas-control-strip"', false);
+        $response->assertSee('id="studio-menu-trigger"', false);
+        $response->assertSee('id="studio-menu"', false);
+        $response->assertSee("openMenuDialog('plan-dialog', '#year')", false);
+        $response->assertSee("openMenuDialog('entries-dialog', '#holiday-preset')", false);
+        $response->assertSee("openMenuDialog('style-dialog')", false);
+        $response->assertSee("openMenuDialog('backup-dialog')", false);
         $response->assertSee('id="backup-dialog"', false);
+        $response->assertSee('id="credits-trigger"', false);
+        $response->assertSee('id="credits-dialog"', false);
+        $response->assertSee('MIT License');
+        $response->assertSee('Claude Fable 5.2');
+        $response->assertSee('Gemini Hydrogen');
+        $response->assertSee('laravel/framework');
+        $response->assertSee('alpinejs');
+        $this->assertFileExists(base_path('LICENSE'));
 
         $html = $response->getContent();
         $styleStart = strpos($html, 'id="style-dialog"');
@@ -143,6 +168,26 @@ class PlannerTest extends TestCase
         $this->post('/export/pdf', $payload)
             ->assertStatus(429)
             ->assertJson(['message' => 'Too many PDF exports. Please try again later.']);
+    }
+
+    public function test_export_rejects_oversized_request_bodies_before_rendering(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $response = $this->withServerVariables([
+            'CONTENT_LENGTH' => '2097153',
+        ])->post('/export/pdf', [
+            'year' => 2025,
+            'week_start' => 'monday',
+            'theme' => 'executive-minimalist',
+            'layout' => 'matrix',
+            'paper_size' => 'A4',
+            'orientation' => 'landscape',
+        ]);
+
+        $response->assertStatus(413)
+            ->assertJson(['message' => 'The planner export payload is too large.']);
+        $this->assertDatabaseCount('export_metrics', 0);
     }
 
     public function test_export_rejects_duplicate_ids_invalid_dates_and_unrelated_ranges(): void
@@ -340,5 +385,56 @@ class PlannerTest extends TestCase
             'paper_size' => 'A4',
             'export_count' => 2,
         ]);
+    }
+
+    public function test_export_supports_burmese_bilingual_pdfs_with_monthly_and_quarterly_notes(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        foreach (['matrix', 'quarterly', 'monthly'] as $layout) {
+            $payload = [
+                'year' => 2026,
+                'language' => 'my',
+                'week_start' => 'monday',
+                'title' => '၂၀၂၆ နှစ်စဉ်အစီအစဉ်',
+                'subtitle' => 'အရေးကြီးသော ရည်မှန်းချက်များ',
+                'owner' => 'မောင်မောင်',
+                'vision' => 'တစ်နှစ်တာ အဓိကဦးတည်ချက်',
+                'notes' => 'အထွေထွေ မှတ်စုများ',
+                'milestones' => 'အဓိက မှတ်တိုင်များ',
+                'monthly_notes' => [
+                    '01' => [
+                        'focus' => 'ဇန်နဝါရီလ ဦးတည်ချက်',
+                        'goals' => 'ပထမလ ရည်မှန်းချက်',
+                        'notes' => 'ဇန်နဝါရီ မှတ်စု',
+                    ],
+                ],
+                'quarterly_notes' => [
+                    'Q1' => [
+                        'focus' => 'ပထမသုံးလပတ် ဦးတည်ချက်',
+                        'notes' => '',
+                    ],
+                ],
+                'theme' => 'executive-minimalist',
+                'holiday_preset' => 'mm',
+                'layout' => $layout,
+                'paper_size' => 'A4',
+                'orientation' => 'landscape',
+                'categories' => [['id' => 'work', 'name' => 'Work', 'color' => '#5877a5']],
+                'events' => [[
+                    'id' => 'event-mm-1',
+                    'date' => '2026-01-10',
+                    'endDate' => '2026-01-12',
+                    'title' => 'စီမံကိန်း အစည်းအဝေး',
+                    'details' => 'အသေးစိတ် ဆွေးနွေးမှု',
+                    'categoryId' => 'work',
+                ]],
+                'holidays' => [],
+            ];
+
+            $response = $this->post('/export/pdf', $payload);
+            $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $this->assertStringStartsWith('%PDF-', $response->getContent());
+        }
     }
 }

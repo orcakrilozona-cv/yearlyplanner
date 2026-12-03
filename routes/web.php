@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\PresetApiController;
+use App\Http\Middleware\LimitPdfConcurrency;
+use App\Http\Middleware\LimitPdfRequestBody;
 use App\Http\Middleware\PreventRequestBodyLogging;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PlannerController::class, 'index'])->name('planner.index');
 Route::post('/export/pdf', [PlannerController::class, 'export'])
-    ->middleware(['throttle:planner-export', PreventRequestBodyLogging::class])
+    ->middleware([
+        PreventRequestBodyLogging::class,
+        'throttle:planner-export',
+        LimitPdfRequestBody::class,
+        LimitPdfConcurrency::class,
+    ])
     ->name('planner.export');
 
 Route::get('/api/presets/holidays/{code}/{year?}', [PresetApiController::class, 'holidays'])

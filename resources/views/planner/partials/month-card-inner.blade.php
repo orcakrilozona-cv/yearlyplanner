@@ -62,14 +62,14 @@
                                 class="event-chip holiday"
                                 :class="{ 'is-dimmed': hasActiveFilter && !holidayMatchesFilter(holiday) }"
                                 :style="`--event-color: ${holiday.color}`"
-                                :title="holiday.title"
-                                x-text="holiday.title"
+                                :title="holidayTitle(holiday.title)"
+                                x-text="holidayTitle(holiday.title)"
                             ></span>
                         </template>
                         <span
                             class="more-events"
                             x-show="(dayAllEvents(item.date).length + dayHolidays(item.date).length) > 3"
-                            x-text="`+${(dayAllEvents(item.date).length + dayHolidays(item.date).length) - 3} more`"
+                            x-text="t('moreCount', { count: (dayAllEvents(item.date).length + dayHolidays(item.date).length) - 3 })"
                         ></span>
                     </div>
                 </div>

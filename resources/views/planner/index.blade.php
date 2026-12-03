@@ -22,9 +22,9 @@
 >
     <header class="topbar">
         <div class="topbar-left">
-            <a href="{{ route('planner.index') }}" class="brand-mark" aria-label="Yearly Planner home">
+            <a href="{{ route('planner.index') }}" class="brand-mark" :aria-label="t('brandTitle')" :title="t('browserLocal')">
                 <span class="brand-mark-icon" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="4" width="18" height="18" rx="3"/>
                         <line x1="16" y1="2" x2="16" y2="6"/>
                         <line x1="8" y1="2" x2="8" y2="6"/>
@@ -33,54 +33,40 @@
                     </svg>
                 </span>
                 <span class="brand-text">
-                    <strong>Yearly Planner</strong>
-                    <span>Browser-resident studio</span>
+                    <strong x-text="t('brandTitle')">Yearly Planner</strong>
                 </span>
+                <span class="privacy-dot" :title="t('browserLocal')" aria-hidden="true"></span>
             </a>
-                <span class="privacy-pill" title="Planner entries stay in this browser. PDF export temporarily sends selected data to the server for rendering, then discards it.">
-                <span class="privacy-dot" aria-hidden="true"></span>
-                <span>Browser-local</span>
-            </span>
+
+            <div class="year-stepper" role="group" :aria-label="t('plannerYear')">
+                <button type="button" class="year-step-btn" @click="stepYear(-1)" :disabled="Number(state.year) <= 1900" :aria-label="t('previousYear')" :title="t('previousYear')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button type="button" class="year-step-value" @click="openMenuDialog('plan-dialog', '#year')" :title="t('yearOverview')" x-text="state.year"></button>
+                <button type="button" class="year-step-btn" @click="stepYear(1)" :disabled="Number(state.year) >= 2200" :aria-label="t('nextYear')" :title="t('nextYear')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
         </div>
 
         <div class="topbar-center">
-            <div class="layout-pills" role="group" aria-label="Planner layout">
+            <div class="layout-pills" role="group" :aria-label="t('canvasPdfLayout')">
                 <button type="button" :class="{ active: state.layout === 'matrix' }" :aria-pressed="state.layout === 'matrix'" @click="setLayout('matrix')" title="12-month matrix (1)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                    <span>Matrix</span>
+                    <span x-text="t('layoutMatrix')">Matrix</span>
                 </button>
                 <button type="button" :class="{ active: state.layout === 'quarterly' }" :aria-pressed="state.layout === 'quarterly'" @click="setLayout('quarterly')" title="Quarterly view (2)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>
-                    <span>Quarterly</span>
+                    <span x-text="t('layoutQuarterly')">Quarterly</span>
                 </button>
                 <button type="button" :class="{ active: state.layout === 'monthly' }" :aria-pressed="state.layout === 'monthly'" @click="setLayout('monthly')" title="Monthly detail (3)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
-                    <span>Monthly</span>
+                    <span x-text="t('layoutMonthly')">Monthly</span>
                 </button>
             </div>
         </div>
 
         <div class="topbar-actions">
-            <div class="studio-modal-triggers hide-tablet">
-                <button type="button" class="button button-ghost" @click="openDialog('plan-dialog', '#year')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                    <span>Plan</span>
-                </button>
-                <button type="button" class="button button-ghost" @click="openDialog('entries-dialog', '#holiday-preset')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                    <span>Entries</span>
-                    <span class="nav-count" x-show="activeEvents.length" x-text="activeEvents.length"></span>
-                </button>
-                <button type="button" class="button button-ghost" @click="openDialog('style-dialog')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-                    <span>Style</span>
-                </button>
-                <button type="button" class="button button-ghost" @click="openDialog('backup-dialog')" title="Local backup, calendar export &amp; reset">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Backup</span>
-                </button>
-            </div>
-
             <div class="search-box">
                 <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -90,58 +76,86 @@
                     type="search"
                     class="search-input"
                     x-model="searchQuery"
-                    placeholder="Search year…"
-                    aria-label="Search entries and holidays"
+                    :placeholder="t('searchPlaceholder')"
+                    :aria-label="t('searchPlaceholder')"
                 >
                 <kbd class="search-kbd" x-show="!searchQuery">/</kbd>
                 <button type="button" class="search-clear" x-show="searchQuery" @click="searchQuery = ''" aria-label="Clear search">×</button>
             </div>
 
-            <button type="button" class="button button-ghost today-btn" @click="jumpToToday" title="Jump to today (T)" aria-label="Jump to today">
+            <div class="lang-switch" role="group" aria-label="Language switcher">
+                <button type="button" :class="{ active: state.language === 'en' }" :aria-pressed="state.language === 'en'" @click="setLanguage('en')">EN</button>
+                <button type="button" :class="{ active: state.language === 'my' }" :aria-pressed="state.language === 'my'" @click="setLanguage('my')">မြန်မာ</button>
+            </div>
+
+            <button type="button" class="button button-ghost today-btn" @click="jumpToToday" title="Jump to today (T)" :aria-label="t('today')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-                <span class="btn-label-sm">Today</span>
+                <span class="btn-label-sm" x-text="t('today')">Today</span>
             </button>
 
             <input id="restore-file" type="file" accept="application/json,.json" hidden @change="restoreBackup">
             <button type="button" class="button button-primary export-btn" @click="exportPdf" :disabled="exporting" :aria-busy="exporting">
                 <svg x-show="!exporting" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
                 <span class="spinner" x-show="exporting" aria-hidden="true"></span>
-                <span class="export-label-full" x-text="exporting ? 'Exporting…' : 'Export PDF'"></span>
-                <span class="export-label-short" x-text="exporting ? '…' : 'PDF'"></span>
+                <span class="export-label-full" x-text="exporting ? t('exporting') : t('exportPdf')"></span>
+                <span class="export-label-short" x-text="exporting ? '…' : t('pdfShort')"></span>
             </button>
+
+            <div class="studio-menu-wrap">
+                <button
+                    id="studio-menu-trigger"
+                    type="button"
+                    class="button button-ghost cog-menu-btn"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    :aria-label="t('menuLabel')"
+                    :title="t('menuLabel')"
+                    commandfor="studio-menu"
+                    command="toggle-popover"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+                    </svg>
+                </button>
+                <div id="studio-menu" popover="auto" class="studio-menu-popover">
+                    <div class="studio-menu-caption" x-text="t('menuHeading')">Workspace</div>
+                    <div focusgroup="menu nomemory" aria-labelledby="studio-menu-trigger" class="studio-menu-list">
+                        <button type="button" class="studio-menu-item" @click="openMenuDialog('plan-dialog', '#year')">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            <span x-text="t('menuPlan')">Plan</span>
+                        </button>
+                        <button type="button" class="studio-menu-item" @click="openMenuDialog('entries-dialog', '#holiday-preset')">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                            <span x-text="t('menuEntries')">Entries</span>
+                            <span class="nav-count menu-item-count" x-show="activeEvents.length" x-text="activeEvents.length"></span>
+                        </button>
+                        <button type="button" class="studio-menu-item" @click="openMenuDialog('style-dialog')">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                            <span x-text="t('menuStyle')">Style</span>
+                        </button>
+                        <hr class="studio-menu-sep">
+                        <button type="button" class="studio-menu-item" @click="openMenuDialog('backup-dialog')">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span x-text="t('menuBackup')">Backup</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
         <span x-show="storageConflict" class="storage-conflict" role="alert">
-            This planner changed in another tab.
-            <button type="button" class="mini-action" @click="refreshFromOtherTab">Reload that version</button>
+            <span x-text="t('storageConflict')">This planner changed in another tab.</span>
+            <button type="button" class="mini-action" @click="refreshFromOtherTab" x-text="t('reloadVersion')">Reload that version</button>
         </span>
     </header>
 
     <!-- Tablet / Mobile Toolbar Strip -->
     <div class="mobile-toolbar-strip">
-        <div class="mobile-modal-row">
-            <button type="button" class="button button-soft" @click="openDialog('plan-dialog', '#year')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span>Plan</span>
-            </button>
-            <button type="button" class="button button-soft" @click="openDialog('entries-dialog', '#holiday-preset')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                <span>Entries</span>
-                <span class="nav-count" x-show="activeEvents.length" x-text="activeEvents.length"></span>
-            </button>
-            <button type="button" class="button button-soft" @click="openDialog('style-dialog')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-                <span>Style</span>
-            </button>
-            <button type="button" class="button button-soft" @click="openDialog('backup-dialog')" title="Local backup, calendar export &amp; reset">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Backup</span>
-            </button>
-        </div>
         <div class="mobile-controls-row">
-            <div class="layout-pills mobile-layout-pills" role="group" aria-label="Planner layout">
-                <button type="button" :class="{ active: state.layout === 'matrix' }" :aria-pressed="state.layout === 'matrix'" @click="setLayout('matrix')">Matrix</button>
-                <button type="button" :class="{ active: state.layout === 'quarterly' }" :aria-pressed="state.layout === 'quarterly'" @click="setLayout('quarterly')">Quarterly</button>
-                <button type="button" :class="{ active: state.layout === 'monthly' }" :aria-pressed="state.layout === 'monthly'" @click="setLayout('monthly')">Monthly</button>
+            <div class="layout-pills mobile-layout-pills" role="group" :aria-label="t('canvasPdfLayout')">
+                <button type="button" :class="{ active: state.layout === 'matrix' }" :aria-pressed="state.layout === 'matrix'" @click="setLayout('matrix')" x-text="t('layoutMatrix')">Matrix</button>
+                <button type="button" :class="{ active: state.layout === 'quarterly' }" :aria-pressed="state.layout === 'quarterly'" @click="setLayout('quarterly')" x-text="t('layoutQuarterly')">Quarterly</button>
+                <button type="button" :class="{ active: state.layout === 'monthly' }" :aria-pressed="state.layout === 'monthly'" @click="setLayout('monthly')" x-text="t('layoutMonthly')">Monthly</button>
             </div>
             <div class="search-box mobile-search-box">
                 <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -151,93 +165,196 @@
                     type="search"
                     class="search-input"
                     x-model="searchQuery"
-                    placeholder="Search year…"
-                    aria-label="Search entries and holidays"
+                    :placeholder="t('searchPlaceholder')"
+                    :aria-label="t('searchPlaceholder')"
                 >
                 <button type="button" class="search-clear" x-show="searchQuery" @click="searchQuery = ''" aria-label="Clear search">×</button>
             </div>
         </div>
     </div>
 
-    <main class="workspace" :aria-busy="presetLoading">
+    <main class="workspace" :aria-busy="presetLoading" :data-lang="state.language">
         <section class="preview-area">
-            <div class="preview-toolbar">
-                <div class="preview-heading">
-                    <div class="preview-title-row">
-                        <h1>Workspace <span class="accent-year" x-text="state.year"></span></h1>
-                        <div class="year-progress" x-show="yearStats.isCurrentYear" :title="`Day ${yearStats.dayOfYear} of ${yearStats.totalDays}`">
+            <header class="studio-hero">
+                <div class="hero-backdrop-decor" aria-hidden="true">
+                    <span class="hero-year-watermark" x-text="state.year"></span>
+
+                    <!-- Executive Minimalist: Drafting Compass & Coordinate Blueprint -->
+                    <svg x-show="state.theme === 'executive-minimalist'" class="hero-theme-art" width="220" height="140" viewBox="0 0 220 140" fill="none">
+                        <circle cx="145" cy="70" r="56" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+                        <circle cx="145" cy="70" r="38" stroke="currentColor" stroke-width="0.9"/>
+                        <circle cx="145" cy="70" r="18" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 2"/>
+                        <path d="M145 4v20M145 116v20M79 70h20M191 70h20" stroke="currentColor" stroke-width="1.1"/>
+                        <path d="M38 112L108 42M66 26l118 88" stroke="currentColor" stroke-width="0.65" opacity=".45"/>
+                        <circle cx="145" cy="70" r="2.5" fill="currentColor"/>
+                    </svg>
+
+                    <!-- Modern Nordic: Scandinavian Botanical Sprig & Hills -->
+                    <svg x-show="state.theme === 'modern-nordic'" class="hero-theme-art" width="230" height="140" viewBox="0 0 230 140" fill="none">
+                        <path d="M214 18C172 30 132 58 98 102" stroke="#78917d" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M188 26c-14 2-22 14-19 25 12-2 22-12 19-25Z" fill="#78917d" opacity=".62"/>
+                        <path d="M160 44c-14 2-22 14-19 25 12-2 22-12 19-25Z" fill="#78917d" opacity=".48"/>
+                        <path d="M174 36c2-14 14-21 25-18-2 12-12 21-25 18Z" fill="#78917d" opacity=".55"/>
+                        <path d="M132 68c-14 2-22 14-19 25 12-2 22-12 19-25Z" fill="#78917d" opacity=".42"/>
+                        <path d="M146 58c2-14 14-21 25-18-2 12-12 21-25 18Z" fill="#78917d" opacity=".46"/>
+                        <circle cx="150" cy="54" r="4.5" fill="#a7644f" opacity=".82"/>
+                        <circle cx="122" cy="78" r="3.6" fill="#a7644f" opacity=".72"/>
+                        <circle cx="102" cy="96" r="2.8" fill="#a7644f" opacity=".62"/>
+                        <path d="M16 122c38-18 82-18 124 0s76 16 84 6" stroke="#78917d" stroke-width="1" stroke-dasharray="4 4" opacity=".45"/>
+                    </svg>
+
+                    <!-- Cybernetic Dark HUD: Telemetry Radar & Orbital Circuitry -->
+                    <svg x-show="state.theme === 'cybernetic-dark-hud'" class="hero-theme-art" width="230" height="140" viewBox="0 0 230 140" fill="none">
+                        <circle cx="152" cy="70" r="52" stroke="#55d6d2" stroke-width="1" stroke-dasharray="12 5 3 5" opacity=".72"/>
+                        <circle cx="152" cy="70" r="35" stroke="#55d6d2" stroke-width="1.2" opacity=".48"/>
+                        <polygon points="152,28 188,49 188,91 152,112 116,91 116,49" stroke="#55d6d2" stroke-width="0.8" opacity=".36"/>
+                        <path d="M44 32h42l14 14M20 70h68M58 108h36l14-14M204 70h18" stroke="#55d6d2" stroke-width="1.1" opacity=".65"/>
+                        <circle cx="44" cy="32" r="2.8" fill="#55d6d2" opacity=".9"/>
+                        <circle cx="20" cy="70" r="2.2" fill="#55d6d2" opacity=".75"/>
+                        <circle cx="58" cy="108" r="2.8" fill="#55d6d2" opacity=".9"/>
+                    </svg>
+
+                    <!-- Classic Academic: Laurel Wreath, Nib & Astrolabe Star -->
+                    <svg x-show="state.theme === 'classic-academic'" class="hero-theme-art" width="225" height="140" viewBox="0 0 225 140" fill="none">
+                        <path d="M108 112C88 92 88 46 112 24M188 112c20-20 20-66-4-88" stroke="#8e3f4f" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+                        <path d="M98 86c-8-5-11-14-7-21 8 3 13 11 7 21ZM100 62c-7-6-8-15-3-22 8 4 11 13 3 22ZM198 86c8-5 11-14 7-21-8 3-13 11-7 21ZM196 62c7-6 8-15 3-22-8 4-11 13-3 22Z" fill="#8e3f4f" opacity=".42"/>
+                        <path d="M148 24l6 14 14 6-14 6-6 14-6-14-14-6 14-6 6-14Z" stroke="#203b5e" stroke-width="1.2" fill="#c8a96e" fill-opacity=".35"/>
+                        <path d="M116 118h64" stroke="#203b5e" stroke-width="1.2" opacity=".55"/>
+                    </svg>
+
+                    <!-- Christmas: Evergreen Garland, Holly, Ornament & Polar Star -->
+                    <svg x-show="isChristmas" class="hero-theme-art ornament-christmas" width="236" height="144" viewBox="0 0 236 144" fill="none">
+                        <path d="M220 18C184 24 144 44 114 78" stroke="#2d5a3f" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M204 22c-10 12-8 24-3 32 10-7 17-19 3-32Z" fill="#2d5a3f" opacity=".82"/>
+                        <path d="M174 34c-12 10-12 22-7 30 10-5 19-17 7-30Z" fill="#3a7250" opacity=".82"/>
+                        <path d="M144 52c-12 8-14 20-9 28 10-4 18-15 9-28Z" fill="#2d5a3f" opacity=".82"/>
+                        <circle cx="178" cy="40" r="4.6" fill="#b4232c"/>
+                        <circle cx="167" cy="46" r="3.9" fill="#d93843"/>
+                        <circle cx="180" cy="50" r="3.8" fill="#9c1b23"/>
+                        <line x1="88" y1="10" x2="88" y2="34" stroke="#d4a038" stroke-width="1.3"/>
+                        <circle cx="88" cy="48" r="14" stroke="#d4a038" stroke-width="1.6" fill="#b4232c" fill-opacity=".2"/>
+                        <path d="M88 38v20M78 48h20" stroke="#d4a038" stroke-width="1.1"/>
+                        <path d="M46 28l4 8.5 9.5 1.2-7 6.6 1.8 9.4-8.3-4.7-8.3 4.7 1.8-9.4-7-6.6 9.5-1.2L46 28Z" fill="#d4a038"/>
+                        <circle cx="26" cy="64" r="2.2" fill="#d4a038" opacity=".7"/>
+                        <circle cx="122" cy="22" r="2" fill="#d4a038" opacity=".7"/>
+                    </svg>
+                </div>
+
+                <div class="studio-hero-main">
+                    <div class="canvas-kicker-row">
+                        <p class="canvas-kicker" x-text="t('kickerYear', { year: yearLabel })"></p>
+                        <div class="year-progress" x-show="yearStats.isCurrentYear" :title="t('dayProgress', { day: yearStats.dayOfYear, total: yearStats.totalDays, percent: yearStats.percent })">
                             <div class="year-progress-bar">
                                 <div class="year-progress-fill" :style="`width: ${yearStats.percent}%`"></div>
                             </div>
-                            <span x-text="`Day ${yearStats.dayOfYear}/${yearStats.totalDays} · ${yearStats.percent}%`"></span>
+                            <span x-text="t('dayProgress', { day: yearStats.dayOfYear, total: yearStats.totalDays, percent: yearStats.percent })"></span>
                         </div>
-                        <span class="badge" x-show="!yearStats.isCurrentYear" x-text="`${yearStats.totalDays} days`"></span>
+                        <span class="kicker-days-pill" x-show="!yearStats.isCurrentYear" x-text="t('daysCount', { total: yearStats.totalDays })"></span>
                     </div>
-                    <p class="hint-desktop">Click any date to schedule · Click a title or note card to edit · Press <kbd>/</kbd> to search or <kbd>N</kbd> to add.</p>
-                    <p class="hint-mobile">Tap any date to plan · Tap the title or note cards to edit.</p>
+
+                    <div class="inline-editable">
+                        <h1
+                            class="canvas-title"
+                            x-show="editingField !== 'title'"
+                            @click="startInlineEdit('title')"
+                            title="Click to edit title"
+                        >
+                            <span x-text="displayTitle()"></span>
+                            <span class="inline-edit-hint" aria-hidden="true">✎</span>
+                        </h1>
+                        <input
+                            id="inline-title"
+                            class="inline-input inline-input-title"
+                            x-show="editingField === 'title'"
+                            x-model="state.title"
+                            maxlength="120"
+                            @blur="stopInlineEdit()"
+                            @keydown.enter="stopInlineEdit()"
+                            @keydown.escape="stopInlineEdit()"
+                        >
+                    </div>
+
+                    <div class="inline-editable">
+                        <p
+                            class="canvas-subtitle"
+                            x-show="editingField !== 'subtitle'"
+                            @click="startInlineEdit('subtitle')"
+                            title="Click to edit subtitle"
+                        >
+                            <span x-text="displaySubtitle()"></span>
+                            <span class="inline-edit-hint" aria-hidden="true">✎</span>
+                        </p>
+                        <input
+                            id="inline-subtitle"
+                            class="inline-input inline-input-subtitle"
+                            x-show="editingField === 'subtitle'"
+                            x-model="state.subtitle"
+                            maxlength="180"
+                            @blur="stopInlineEdit()"
+                            @keydown.enter="stopInlineEdit()"
+                            @keydown.escape="stopInlineEdit()"
+                        >
+                    </div>
                 </div>
 
-                <div class="preview-meta">
-                    <div class="quick-theme-dots" role="group" aria-label="Quick theme switcher">
-                        <template x-for="theme in themes" :key="theme.slug">
-                            <button
-                                type="button"
-                                class="quick-theme-dot"
-                                :class="{ active: state.theme === theme.slug }"
-                                :style="`--swatch-header: ${theme.css_variables.header}; --swatch-accent: ${theme.preview_badge_color}`"
-                                :title="`Switch theme: ${theme.name}`"
-                                :aria-label="`Switch theme to ${theme.name}`"
-                                @click="state.theme = theme.slug"
-                            >
-                                <span x-show="theme.slug === 'christmas'" class="xmas-dot-icon" aria-hidden="true">❄</span>
-                            </button>
-                        </template>
+                <div class="studio-hero-aside">
+                    <div class="canvas-studio-bar">
+                        <div class="quick-theme-dots" role="group" aria-label="Quick theme switcher">
+                            <template x-for="theme in themes" :key="theme.slug">
+                                <button
+                                    type="button"
+                                    class="quick-theme-dot"
+                                    :class="{ active: state.theme === theme.slug }"
+                                    :style="`--swatch-header: ${theme.css_variables.header}; --swatch-accent: ${theme.preview_badge_color}`"
+                                    :title="themeName(theme)"
+                                    :aria-label="themeName(theme)"
+                                    @click="state.theme = theme.slug"
+                                >
+                                    <span x-show="theme.slug === 'christmas'" class="xmas-dot-icon" aria-hidden="true">❄</span>
+                                </button>
+                            </template>
+                        </div>
+                        <button type="button" class="badge badge-interactive" @click="openMenuDialog('entries-dialog', '#holiday-preset')" x-text="`${activeEvents.length} ${activeEvents.length === 1 ? t('entrySingular') : t('entryPlural')}`"></button>
+                        <button type="button" class="button button-soft quick-add-btn" @click="openDay(dateKey(state.year, new Date().getMonth() + 1, new Date().getDate()))" x-text="t('newEntry')">+ New entry</button>
                     </div>
-                    <button
-                        type="button"
-                        class="badge badge-action"
-                        x-show="activeEvents.length === 0"
-                        @click="loadSampleData"
-                    >✨ Try sample year</button>
-                    <button
-                        type="button"
-                        class="badge badge-filter"
-                        x-show="hasActiveFilter"
-                        @click="searchQuery = ''; activeCategoryFilter = ''"
-                    >
-                        <span x-text="activeCategoryFilter ? `Filter: ${category(activeCategoryFilter).name}` : `Search: “${searchQuery}”`"></span>
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <span class="badge" x-text="currentTheme.name"></span>
-                    <span class="badge" x-text="`${activeEvents.length} ${activeEvents.length === 1 ? 'entry' : 'entries'}`"></span>
+
+                    <div class="canvas-owner" x-show="state.owner || state.vision">
+                        <div x-show="state.owner" class="owner-block">
+                            <span x-text="t('preparedFor')">Prepared for</span>
+                            <strong x-text="state.owner"></strong>
+                        </div>
+                        <div x-show="state.vision" class="owner-block">
+                            <span x-text="t('focusLabel')">Focus</span>
+                            <strong x-text="state.vision"></strong>
+                        </div>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Sub-navigation for Quarterly or Monthly focus -->
-            <div class="view-subnav" x-show="state.layout === 'quarterly'">
-                <button type="button" class="subnav-pill" :class="{ active: focusedQuarter === 'all' }" @click="focusedQuarter = 'all'">All Quarters</button>
-                <template x-for="q in ['Q1', 'Q2', 'Q3', 'Q4']" :key="q">
-                    <button type="button" class="subnav-pill" :class="{ active: focusedQuarter === q }" @click="focusedQuarter = q" x-text="q"></button>
-                </template>
-            </div>
-
-            <div class="view-subnav" x-show="state.layout === 'monthly'">
-                <button type="button" class="subnav-pill" :class="{ active: focusedMonth === 'all' }" @click="focusedMonth = 'all'">All 12</button>
-                <template x-for="m in months" :key="m.index">
-                    <button
-                        type="button"
-                        class="subnav-pill"
-                        :class="{ active: String(focusedMonth) === String(m.index) }"
-                        @click="focusedMonth = String(m.index)"
-                    >
-                        <span x-text="m.shortName"></span>
-                        <span class="subnav-dot" x-show="monthEntryCount(m.index) > 0"></span>
-                    </button>
-                </template>
-            </div>
+            </header>
 
             <div class="planner-canvas" :class="{ 'is-christmas-canvas': isChristmas }">
                 <div class="canvas-ribbon" aria-hidden="true"></div>
+                <div class="canvas-corners" aria-hidden="true">
+                    <span class="canvas-corner corner-tl"></span>
+                    <span class="canvas-corner corner-tr"></span>
+                    <span class="canvas-corner corner-bl"></span>
+                    <span class="canvas-corner corner-br"></span>
+                </div>
+
+                <!-- Festive Fairy Lights (Christmas theme only) -->
+                <div class="christmas-lights" x-show="isChristmas" aria-hidden="true">
+                    <span class="light-bulb bulb-red"></span>
+                    <span class="light-bulb bulb-gold"></span>
+                    <span class="light-bulb bulb-pine"></span>
+                    <span class="light-bulb bulb-gold"></span>
+                    <span class="light-bulb bulb-red"></span>
+                    <span class="light-bulb bulb-pine"></span>
+                    <span class="light-bulb bulb-gold"></span>
+                    <span class="light-bulb bulb-red"></span>
+                    <span class="light-bulb bulb-pine"></span>
+                    <span class="light-bulb bulb-gold"></span>
+                    <span class="light-bulb bulb-red"></span>
+                    <span class="light-bulb bulb-pine"></span>
+                </div>
 
                 <!-- Christmas Snowfall Layer (pure CSS, disabled under prefers-reduced-motion) -->
                 <div class="snow-layer" x-show="isChristmas" aria-hidden="true">
@@ -249,124 +366,36 @@
                     <span class="snowflake">❆</span>
                     <span class="snowflake">❄</span>
                     <span class="snowflake">❅</span>
+                    <span class="snowflake">✦</span>
+                    <span class="snowflake">❄</span>
                 </div>
 
-                <header class="canvas-header">
-                    <!-- Theme-Specific Decorative Corner Crest -->
-                    <div class="canvas-ornament" aria-hidden="true">
-                        <!-- Executive Minimalist: Architectural Compass & Blueprint Ring -->
-                        <svg x-show="state.theme === 'executive-minimalist'" class="ornament-art" width="136" height="120" viewBox="0 0 136 120" fill="none">
-                            <circle cx="76" cy="58" r="48" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
-                            <circle cx="76" cy="58" r="34" stroke="currentColor" stroke-width="0.9"/>
-                            <path d="M76 4v14M76 98v14M22 58h14M116 58h14" stroke="currentColor" stroke-width="1.2"/>
-                            <path d="M48 30l56 56M104 30L48 86" stroke="currentColor" stroke-width="0.7" opacity=".55"/>
-                        </svg>
+                <!-- Unified Category Filter Strip & View Sub-Navigation -->
+                <div class="canvas-control-strip">
+                    @include('planner.partials.legend-bar')
 
-                        <!-- Modern Nordic: Scandinavian Botanical Sprig -->
-                        <svg x-show="state.theme === 'modern-nordic'" class="ornament-art" width="146" height="122" viewBox="0 0 146 122" fill="none">
-                            <path d="M136 14C108 24 84 44 62 72" stroke="#78917d" stroke-width="2.2" stroke-linecap="round"/>
-                            <path d="M118 22c-12 2-18 12-16 21 10-2 18-10 16-21Z" fill="#78917d" opacity=".7"/>
-                            <path d="M98 38c-12 2-18 12-16 21 10-2 18-10 16-21Z" fill="#78917d" opacity=".55"/>
-                            <path d="M108 32c2-12 12-18 21-16-2 10-10 18-21 16Z" fill="#78917d" opacity=".6"/>
-                            <path d="M80 56c-12 2-18 12-16 21 10-2 18-10 16-21Z" fill="#78917d" opacity=".48"/>
-                            <circle cx="88" cy="46" r="4.2" fill="#a7644f" opacity=".82"/>
-                            <circle cx="70" cy="64" r="3.5" fill="#a7644f" opacity=".72"/>
-                            <circle cx="56" cy="80" r="2.8" fill="#a7644f" opacity=".62"/>
-                        </svg>
-
-                        <!-- Cybernetic Dark HUD: Telemetry Reticle & Circuit Nodes -->
-                        <svg x-show="state.theme === 'cybernetic-dark-hud'" class="ornament-art" width="146" height="122" viewBox="0 0 146 122" fill="none">
-                            <circle cx="82" cy="58" r="44" stroke="#55d6d2" stroke-width="1" stroke-dasharray="10 5 2 5" opacity=".7"/>
-                            <circle cx="82" cy="58" r="30" stroke="#55d6d2" stroke-width="1.2" opacity=".5"/>
-                            <path d="M26 24h24l10 10M136 24h-18M26 92h18l10-10" stroke="#55d6d2" stroke-width="1.1" opacity=".65"/>
-                            <circle cx="26" cy="24" r="2.5" fill="#55d6d2" opacity=".85"/>
-                            <circle cx="26" cy="92" r="2.5" fill="#55d6d2" opacity=".85"/>
-                            <path d="M82 6v10M82 100v10M30 58h10M124 58h10" stroke="#55d6d2" stroke-width="1.4" opacity=".8"/>
-                        </svg>
-
-                        <!-- Classic Academic: Laurel Wreath & Scholarly Crest -->
-                        <svg x-show="state.theme === 'classic-academic'" class="ornament-art" width="146" height="122" viewBox="0 0 146 122" fill="none">
-                            <path d="M46 86C34 72 34 44 50 28M110 86c12-14 12-42-4-58" stroke="#8e3f4f" stroke-width="1.8" stroke-linecap="round" opacity=".68"/>
-                            <path d="M38 66c-6-4-8-11-5-16 6 2 10 8 5 16ZM40 48c-5-5-6-12-2-17 6 3 8 10 2 17ZM118 66c6-4 8-11 5-16-6 2-10 8-5 16ZM116 48c5-5 6-12 2-17-6 3-8 10-2 17Z" fill="#8e3f4f" opacity=".48"/>
-                            <polygon points="78,16 86,26 78,36 70,26" stroke="#203b5e" stroke-width="1.4" fill="#c8a96e" fill-opacity=".35"/>
-                            <path d="M54 96h48" stroke="#203b5e" stroke-width="1.2" opacity=".55"/>
-                        </svg>
-
-                        <!-- Christmas: Evergreen Pine, Holly Berries & Golden Star -->
-                        <svg x-show="isChristmas" class="ornament-art ornament-christmas" width="150" height="120" viewBox="0 0 150 120" fill="none">
-                            <path d="M138 14C112 18 86 34 68 58" stroke="#2d5a3f" stroke-width="2.5" stroke-linecap="round"/>
-                            <path d="M126 18c-8 10-6 20-2 26 8-6 14-16 2-26Z" fill="#2d5a3f" opacity=".88"/>
-                            <path d="M104 28c-10 8-10 18-6 24 8-4 16-14 6-24Z" fill="#3a7250" opacity=".88"/>
-                            <path d="M84 44c-10 6-12 16-8 22 8-3 15-12 8-22Z" fill="#2d5a3f" opacity=".88"/>
-                            <circle cx="110" cy="34" r="4.2" fill="#b4232c"/>
-                            <circle cx="101" cy="39" r="3.6" fill="#d93843"/>
-                            <circle cx="112" cy="43" r="3.5" fill="#9c1b23"/>
-                            <path d="M52 24l3.5 7.5 8.2 1-6 5.7 1.6 8.2L52 42.3l-7.3 4.1 1.6-8.2-6-5.7 8.2-1L52 24Z" fill="#d4a038"/>
-                            <circle cx="32" cy="52" r="2" fill="#d4a038" opacity=".75"/>
-                            <circle cx="72" cy="18" r="1.8" fill="#d4a038" opacity=".75"/>
-                        </svg>
-                        <span class="ornament-year" x-text="state.year"></span>
+                    <div class="view-subnav" x-show="state.layout === 'quarterly'">
+                        <button type="button" class="subnav-pill" :class="{ active: focusedQuarter === 'all' }" @click="focusedQuarter = 'all'" x-text="t('allQuarters')">All Quarters</button>
+                        <template x-for="q in ['Q1', 'Q2', 'Q3', 'Q4']" :key="q">
+                            <button type="button" class="subnav-pill" :class="{ active: focusedQuarter === q }" @click="focusedQuarter = q" x-text="q"></button>
+                        </template>
                     </div>
 
-                    <div class="canvas-header-main">
-                        <p class="canvas-kicker">Yearly planner · <span x-text="yearLabel"></span></p>
-
-                        <div class="inline-editable">
-                            <h2
-                                class="canvas-title"
-                                x-show="editingField !== 'title'"
-                                @click="startInlineEdit('title')"
-                                title="Click to edit title"
+                    <div class="view-subnav" x-show="state.layout === 'monthly'">
+                        <button type="button" class="subnav-pill" :class="{ active: focusedMonth === 'all' }" @click="focusedMonth = 'all'" x-text="t('all12Months')">All 12</button>
+                        <template x-for="m in months" :key="m.index">
+                            <button
+                                type="button"
+                                class="subnav-pill"
+                                :class="{ active: String(focusedMonth) === String(m.index) }"
+                                @click="focusedMonth = String(m.index)"
                             >
-                                <span x-text="state.title || 'Untitled year'"></span>
-                                <span class="inline-edit-hint" aria-hidden="true">✎</span>
-                            </h2>
-                            <input
-                                id="inline-title"
-                                class="inline-input inline-input-title"
-                                x-show="editingField === 'title'"
-                                x-model="state.title"
-                                maxlength="120"
-                                @blur="stopInlineEdit()"
-                                @keydown.enter="stopInlineEdit()"
-                                @keydown.escape="stopInlineEdit()"
-                            >
-                        </div>
-
-                        <div class="inline-editable">
-                            <p
-                                class="canvas-subtitle"
-                                x-show="editingField !== 'subtitle'"
-                                @click="startInlineEdit('subtitle')"
-                                title="Click to edit subtitle"
-                            >
-                                <span x-text="state.subtitle || state.description || 'A clear view of what matters.'"></span>
-                                <span class="inline-edit-hint" aria-hidden="true">✎</span>
-                            </p>
-                            <input
-                                id="inline-subtitle"
-                                class="inline-input inline-input-subtitle"
-                                x-show="editingField === 'subtitle'"
-                                x-model="state.subtitle"
-                                maxlength="180"
-                                @blur="stopInlineEdit()"
-                                @keydown.enter="stopInlineEdit()"
-                                @keydown.escape="stopInlineEdit()"
-                            >
-                        </div>
+                                <span x-text="m.shortName"></span>
+                                <span class="subnav-dot" x-show="monthEntryCount(m.index) > 0"></span>
+                            </button>
+                        </template>
                     </div>
-
-                    <div class="canvas-owner" x-show="state.owner || state.vision">
-                        <div x-show="state.owner" class="owner-block">
-                            <span>Prepared for</span>
-                            <strong x-text="state.owner"></strong>
-                        </div>
-                        <div x-show="state.vision" class="owner-block">
-                            <span>Focus</span>
-                            <strong x-text="state.vision"></strong>
-                        </div>
-                    </div>
-                </header>
+                </div>
 
                 <div class="canvas-body">
                     <template x-if="state.layout === 'matrix'">
@@ -385,11 +414,35 @@
                             <template x-for="quarter in quarters" :key="quarter.label">
                                 <section class="quarter-block">
                                     <div class="quarter-heading">
-                                        <div>
+                                        <div class="quarter-heading-title">
                                             <h2 x-text="quarter.label"></h2>
                                             <span x-text="quarter.months[0].name + ' — ' + quarter.months[2].name"></span>
                                         </div>
-                                        <span class="quarter-badge" x-show="quarter.entryCount > 0" x-text="`${quarter.entryCount} ${quarter.entryCount === 1 ? 'item' : 'items'}`"></span>
+                                        <span class="quarter-badge" x-show="quarter.entryCount > 0" x-text="`${quarter.entryCount} ${quarter.entryCount === 1 ? t('itemSingular') : t('itemsPlural')}`"></span>
+                                    </div>
+                                    <div class="quarter-meta-grid">
+                                        <div class="quarter-meta-field">
+                                            <label class="control-label sub" :for="`quarter-focus-${quarter.label}`" x-text="t('quarterFocusLabel')"></label>
+                                            <input
+                                                :id="`quarter-focus-${quarter.label}`"
+                                                type="text"
+                                                class="field quarter-focus-input"
+                                                maxlength="240"
+                                                x-model="quarterNote(quarter.label).focus"
+                                                :placeholder="t('quarterFocusPlaceholder')"
+                                            >
+                                        </div>
+                                        <div class="quarter-meta-field">
+                                            <label class="control-label sub" :for="`quarter-notes-${quarter.label}`" x-text="t('quarterNotesLabel')"></label>
+                                            <input
+                                                :id="`quarter-notes-${quarter.label}`"
+                                                type="text"
+                                                class="field quarter-focus-input"
+                                                maxlength="1200"
+                                                x-model="quarterNote(quarter.label).notes"
+                                                :placeholder="t('quarterNotesPlaceholder')"
+                                            >
+                                        </div>
                                     </div>
                                     <div class="month-grid">
                                         <template x-for="month in quarter.months" :key="month.index">
@@ -408,30 +461,42 @@
                                 <section class="detail-page" :id="`detail-month-${month.index}`">
                                     <div class="detail-heading">
                                         <div>
-                                            <p class="canvas-kicker" x-text="`Month ${String(month.index + 1).padStart(2, '0')} · ${state.year}`"></p>
+                                            <p class="canvas-kicker" x-text="t('monthIndexPrefix', { num: String(month.index + 1).padStart(2, '0'), year: state.year })"></p>
                                             <h2 x-text="month.name"></h2>
                                         </div>
                                         <div class="detail-heading-actions">
-                                            <p x-text="state.description || state.vision || 'A dedicated spread for the commitments that shape this month.'"></p>
+                                            <span class="badge" x-text="t('totalCount', { count: monthAllEntries(month.index).length })"></span>
                                             <button
                                                 type="button"
                                                 class="button button-soft"
                                                 @click="openDay(dateKey(state.year, month.index + 1, 1))"
-                                            >+ Add in <span x-text="month.shortName"></span></button>
+                                                x-text="t('addInMonth', { month: month.shortName })"
+                                            ></button>
                                         </div>
+                                    </div>
+                                    <div class="detail-focus-bar">
+                                        <label class="control-label sub" :for="`month-focus-${month.index}`" x-text="t('monthFocusLabel')"></label>
+                                        <input
+                                            :id="`month-focus-${month.index}`"
+                                            type="text"
+                                            class="field month-focus-input"
+                                            maxlength="240"
+                                            x-model="monthNote(month.index).focus"
+                                            :placeholder="t('monthFocusPlaceholder')"
+                                        >
                                     </div>
 
                                     <div class="detail-spread">
                                         <div class="detail-calendar-wrap">
                                             @include('planner.partials.month-card-inner')
                                         </div>
-                                        <aside class="detail-agenda" aria-label="Month agenda">
+                                        <aside class="detail-agenda" :aria-label="t('monthAgenda')">
                                             <div class="detail-agenda-head">
-                                                <h3>Month agenda</h3>
-                                                <span x-text="`${monthAllEntries(month.index).length} total`"></span>
+                                                <h3 x-text="t('monthAgenda')">Month agenda</h3>
+                                                <span x-text="t('totalCount', { count: monthAllEntries(month.index).length })"></span>
                                             </div>
                                             <div class="detail-agenda-empty" x-show="monthAllEntries(month.index).length === 0">
-                                                <p>Nothing scheduled in <span x-text="month.name"></span> yet. Click any day to add an entry.</p>
+                                                <p x-text="t('nothingScheduledMonth', { month: month.name })"></p>
                                             </div>
                                             <div class="detail-agenda-list" x-show="monthAllEntries(month.index).length > 0">
                                                 <template x-for="entry in monthAllEntries(month.index)" :key="entry.id">
@@ -441,7 +506,7 @@
                                                         :class="{ 'is-holiday': entry.kind === 'holiday' }"
                                                         :disabled="entry.kind === 'holiday'"
                                                         @click="entry.kind === 'event' && editEvent(entry)"
-                                                        :aria-label="entry.kind === 'holiday' ? `${entry.title}, public holiday` : `Edit ${entry.title} on ${entry.date}`"
+                                                        :aria-label="entry.kind === 'holiday' ? `${holidayTitle(entry.title)}, ${t('holidayTag')}` : `${t('edit')} ${entry.title} (${entry.date})`"
                                                     >
                                                         <span
                                                             class="agenda-bar"
@@ -449,16 +514,39 @@
                                                         ></span>
                                                         <div class="agenda-copy">
                                                             <div class="agenda-meta">
-                                                                <span class="agenda-date" x-text="entry.date.slice(5)"></span>
-                                                                <span class="agenda-tag" x-text="entry.kind === 'holiday' ? 'Holiday' : category(entry.categoryId).name"></span>
+                                                                <span class="agenda-date" x-text="entry.endDate && entry.endDate !== entry.date ? `${entry.date.slice(5)} → ${entry.endDate.slice(5)}` : entry.date.slice(5)"></span>
+                                                                <span class="agenda-tag" x-text="entry.kind === 'holiday' ? t('holidayTag') : categoryName(category(entry.categoryId))"></span>
                                                             </div>
-                                                            <strong x-text="entry.title"></strong>
+                                                            <strong x-text="entry.kind === 'holiday' ? holidayTitle(entry.title) : entry.title"></strong>
                                                             <p x-show="entry.details" x-text="entry.details"></p>
                                                         </div>
                                                     </button>
                                                 </template>
                                             </div>
                                         </aside>
+                                    </div>
+
+                                    <div class="detail-notes-grid">
+                                        <div class="detail-note-card">
+                                            <label class="control-label" :for="`month-goals-${month.index}`" x-text="t('monthGoalsLabel')"></label>
+                                            <textarea
+                                                :id="`month-goals-${month.index}`"
+                                                class="textarea-field"
+                                                maxlength="1200"
+                                                x-model="monthNote(month.index).goals"
+                                                :placeholder="t('monthGoalsPlaceholder')"
+                                            ></textarea>
+                                        </div>
+                                        <div class="detail-note-card">
+                                            <label class="control-label" :for="`month-notes-${month.index}`" x-text="t('monthNotesLabel')"></label>
+                                            <textarea
+                                                :id="`month-notes-${month.index}`"
+                                                class="textarea-field"
+                                                maxlength="2000"
+                                                x-model="monthNote(month.index).notes"
+                                                :placeholder="t('monthNotesPlaceholder')"
+                                            ></textarea>
+                                        </div>
                                     </div>
                                 </section>
                             </template>
@@ -473,8 +561,8 @@
     <dialog id="plan-dialog" class="planner-dialog planner-dialog--wide" closedby="any" aria-labelledby="plan-modal-title">
         <div class="modal-header">
             <div>
-                <p class="modal-date-kicker">Year metadata &amp; focus</p>
-                <h1 id="plan-modal-title">Plan details</h1>
+                <p class="modal-date-kicker" x-text="t('planKicker')">Year metadata &amp; yearly overview</p>
+                <h1 id="plan-modal-title" x-text="t('planTitle')">Plan details</h1>
             </div>
             <button type="button" class="icon-button dialog-close" @click="closeDialog('plan-dialog')" aria-label="Close plan dialog">×</button>
         </div>
@@ -482,62 +570,61 @@
         <div class="modal-sections">
             <div class="field-grid">
                 <div>
-                    <label class="control-label" for="year">Planner year</label>
+                    <label class="control-label" for="year" x-text="t('plannerYear')">Planner year</label>
                     <input id="year" class="field" type="number" x-model.number="state.year" @change="state.year = Math.min(2200, Math.max(1900, Number(state.year) || new Date().getFullYear())); state.holidayPreset && loadHolidays()" min="1900" max="2200" step="1" inputmode="numeric" aria-describedby="year-help">
-                    <p id="year-help" class="helper-copy">Choose any calendar year from 1900 to 2200.</p>
+                    <p id="year-help" class="helper-copy" x-text="t('yearHelp')">Choose any calendar year from 1900 to 2200.</p>
                 </div>
                 <div>
-                    <span class="control-label">Week starts</span>
+                    <span class="control-label" x-text="t('weekStarts')">Week starts</span>
                     <div class="segmented">
-                        <button type="button" :class="{ active: state.weekStart === 'monday' }" @click="state.weekStart = 'monday'">Monday</button>
-                        <button type="button" :class="{ active: state.weekStart === 'sunday' }" @click="state.weekStart = 'sunday'">Sunday</button>
+                        <button type="button" :class="{ active: state.weekStart === 'monday' }" @click="state.weekStart = 'monday'" x-text="t('monday')">Monday</button>
+                        <button type="button" :class="{ active: state.weekStart === 'sunday' }" @click="state.weekStart = 'sunday'" x-text="t('sunday')">Sunday</button>
                     </div>
                 </div>
             </div>
 
             <div class="field-grid">
                 <div>
-                    <label class="control-label" for="title">Planner title</label>
-                    <input id="title" class="field" x-model="state.title" maxlength="120" placeholder="The year, intentionally arranged.">
+                    <label class="control-label" for="title" x-text="t('plannerTitleLabel')">Planner title</label>
+                    <input id="title" class="field" x-model="state.title" maxlength="120" :placeholder="t('defaultTitle')">
                 </div>
                 <div>
-                    <label class="control-label" for="owner">Owner / organization</label>
-                    <input id="owner" class="field" x-model="state.owner" maxlength="120" placeholder="Your name or team">
+                    <label class="control-label" for="owner" x-text="t('ownerLabel')">Owner / organization</label>
+                    <input id="owner" class="field" x-model="state.owner" maxlength="120" :placeholder="t('ownerPlaceholder')">
                 </div>
             </div>
 
             <div>
-                <label class="control-label" for="subtitle">Subtitle</label>
-                <input id="subtitle" class="field" x-model="state.subtitle" maxlength="180" placeholder="A clear view of what matters.">
+                <label class="control-label" for="subtitle" x-text="t('subtitleLabel')">Subtitle</label>
+                <input id="subtitle" class="field" x-model="state.subtitle" maxlength="180" :placeholder="t('subtitlePlaceholder')">
             </div>
 
             <div class="field-grid">
                 <div>
-                    <label class="control-label" for="vision">Yearly vision / focus</label>
-                    <textarea id="vision" class="textarea-field" x-model="state.vision" maxlength="1200" placeholder="The one sentence you want to keep visible."></textarea>
+                    <label class="control-label" for="vision" x-text="t('yearlyVisionLabel')">Yearly vision / focus</label>
+                    <textarea id="vision" class="textarea-field" x-model="state.vision" maxlength="1200" :placeholder="t('yearlyVisionPlaceholder')"></textarea>
                 </div>
                 <div>
-                    <label class="control-label" for="description">Description</label>
-                    <textarea id="description" class="textarea-field" x-model="state.description" maxlength="1200" placeholder="What this year is about..."></textarea>
+                    <label class="control-label" for="description" x-text="t('descriptionLabel')">Description</label>
+                    <textarea id="description" class="textarea-field" x-model="state.description" maxlength="1200" :placeholder="t('descriptionPlaceholder')"></textarea>
                 </div>
             </div>
 
             <div class="field-grid">
                 <div>
-                    <label class="control-label" for="notes">General notes</label>
-                    <textarea id="notes" class="textarea-field" x-model="state.notes" maxlength="4000" placeholder="Keep the useful details close."></textarea>
+                    <label class="control-label" for="notes" x-text="t('yearlyNotesLabel')">Yearly general notes</label>
+                    <textarea id="notes" class="textarea-field" x-model="state.notes" maxlength="4000" :placeholder="t('yearlyNotesPlaceholder')"></textarea>
                 </div>
                 <div>
-                    <label class="control-label" for="milestones">Key milestones</label>
-                    <textarea id="milestones" class="textarea-field" x-model="state.milestones" maxlength="4000" placeholder="Dates and moments worth remembering."></textarea>
+                    <label class="control-label" for="milestones" x-text="t('yearlyMilestonesLabel')">Yearly key milestones</label>
+                    <textarea id="milestones" class="textarea-field" x-model="state.milestones" maxlength="4000" :placeholder="t('yearlyMilestonesPlaceholder')"></textarea>
                 </div>
             </div>
         </div>
 
         <div class="modal-actions">
-            <button type="button" class="button button-soft" x-show="activeEvents.length === 0" @click="loadSampleData(); closeDialog('plan-dialog')">✨ Load sample milestones</button>
-            <span x-show="activeEvents.length > 0" class="helper-copy" style="margin:0;">Changes save automatically to this browser.</span>
-            <button type="button" class="button button-primary" @click="closeDialog('plan-dialog')">Done</button>
+            <span class="helper-copy" style="margin:0;" x-text="t('autoSaveNote')">Changes save automatically to this browser.</span>
+            <button type="button" class="button button-primary" @click="closeDialog('plan-dialog')" x-text="t('done')">Done</button>
         </div>
     </dialog>
 
@@ -545,8 +632,8 @@
     <dialog id="entries-dialog" class="planner-dialog planner-dialog--wide" closedby="any" aria-labelledby="entries-modal-title">
         <div class="modal-header">
             <div>
-                <p class="modal-date-kicker">Calendar data</p>
-                <h1 id="entries-modal-title">Entries, categories &amp; holidays</h1>
+                <p class="modal-date-kicker" x-text="t('entriesKicker')">Calendar data</p>
+                <h1 id="entries-modal-title" x-text="t('entriesTitle')">Entries, categories &amp; holidays</h1>
             </div>
             <button type="button" class="icon-button dialog-close" @click="closeDialog('entries-dialog')" aria-label="Close entries dialog">×</button>
         </div>
@@ -554,13 +641,13 @@
         <div class="entries-modal-grid">
             <div class="modal-card-box">
                 <div class="section-head">
-                    <label class="control-label" style="margin:0;">Categories &amp; legend</label>
-                    <button type="button" class="mini-action" @click="addCategory">+ Add</button>
+                    <label class="control-label" style="margin:0;" x-text="t('categoriesLegend')">Categories &amp; legend</label>
+                    <button type="button" class="mini-action" @click="addCategory" x-text="t('addCategory')">+ Add</button>
                 </div>
                 <div class="category-list">
                     <template x-for="category in state.categories" :key="category.id">
                         <div class="category-row">
-                            <input type="color" x-model="category.color" :aria-label="`${category.name} color`">
+                            <input type="color" x-model="category.color" :aria-label="`${categoryName(category)} color`">
                             <input type="text" x-model="category.name" maxlength="40" aria-label="Category name">
                             <button
                                 type="button"
@@ -578,27 +665,26 @@
                 </div>
 
                 <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--grid);">
-                    <label class="control-label" for="holiday-preset">Public holiday overlay</label>
+                    <label class="control-label" for="holiday-preset" x-text="t('holidayOverlay')">Public holiday overlay</label>
                     <select id="holiday-preset" class="select-field" x-model="state.holidayPreset" @change="loadHolidays()" :aria-busy="presetLoading">
-                        <option value="">No overlay</option>
+                        <option value="" x-text="t('noOverlay')">No overlay</option>
                         <template x-for="preset in holidayPresets" :key="preset.code">
-                            <option :value="preset.code" x-text="`${preset.name} · ${preset.region}`"></option>
+                            <option :value="preset.code" x-text="presetLabel(preset)"></option>
                         </template>
                     </select>
-                    <p class="helper-copy" x-show="presetLoading" role="status">Loading read-only preset for <span x-text="state.year"></span>…</p>
-                    <p class="helper-copy" x-show="!presetLoading && state.holidayPreset" x-text="`${state.holidays.length} holidays overlaid for ${state.year} (read-only).`"></p>
+                    <p class="helper-copy" x-show="presetLoading" role="status" x-text="t('loadingPreset', { year: state.year })"></p>
+                    <p class="helper-copy" x-show="!presetLoading && state.holidayPreset" x-text="t('holidaysLoaded', { count: state.holidays.length, year: state.year })"></p>
                 </div>
             </div>
 
             <div class="modal-card-box">
                 <div class="section-head">
-                    <label class="control-label" style="margin:0;">Scheduled entries (<span x-text="filteredEvents.length"></span>)</label>
-                    <button type="button" class="mini-action" @click="openDay(dateKey(state.year, new Date().getMonth() + 1, new Date().getDate()))">+ New entry</button>
+                    <label class="control-label" style="margin:0;" x-text="t('scheduledEntries', { count: filteredEvents.length })"></label>
+                    <button type="button" class="mini-action" @click="openDay(dateKey(state.year, new Date().getMonth() + 1, new Date().getDate()))" x-text="t('newEntry')">+ New entry</button>
                 </div>
 
                 <div class="entries-empty" x-show="filteredEvents.length === 0">
-                    <p x-text="hasActiveFilter ? 'No entries match your current search or category filter.' : 'Click any day on the calendar to schedule an entry.'"></p>
-                    <button type="button" class="button button-soft button-full" x-show="!hasActiveFilter" @click="loadSampleData(); closeDialog('entries-dialog')">✨ Load sample milestones</button>
+                    <p x-text="hasActiveFilter ? t('noMatchingEntries') : t('clickDayPrompt')"></p>
                 </div>
 
                 <div class="sidebar-entry-list" x-show="filteredEvents.length > 0">
@@ -616,9 +702,9 @@
         </div>
 
         <div class="modal-actions">
-            <button type="button" class="button button-soft" x-show="hasActiveFilter" @click="searchQuery = ''; activeCategoryFilter = ''">Clear filters</button>
-            <span x-show="!hasActiveFilter" class="helper-copy" style="margin:0;">Select an entry to edit or remove it.</span>
-            <button type="button" class="button button-primary" @click="closeDialog('entries-dialog')">Done</button>
+            <button type="button" class="button button-soft" x-show="hasActiveFilter" @click="searchQuery = ''; activeCategoryFilter = ''" x-text="t('clearFilters')">Clear filters</button>
+            <span x-show="!hasActiveFilter" class="helper-copy" style="margin:0;" x-text="t('selectEntryHint')">Select an entry to edit or remove it.</span>
+            <button type="button" class="button button-primary" @click="closeDialog('entries-dialog')" x-text="t('done')">Done</button>
         </div>
     </dialog>
 
@@ -626,24 +712,25 @@
     <dialog id="style-dialog" class="planner-dialog planner-dialog--wide planner-dialog--live" closedby="any" aria-labelledby="style-modal-title">
         <div class="modal-header">
             <div>
-                <p class="modal-date-kicker">Appearance &amp; print layout</p>
-                <h1 id="style-modal-title">Style &amp; workspace settings</h1>
+                <p class="modal-date-kicker" x-text="t('styleKicker')">Appearance &amp; print layout</p>
+                <h1 id="style-modal-title" x-text="t('styleTitle')">Style &amp; workspace settings</h1>
             </div>
             <button type="button" class="icon-button dialog-close" @click="closeDialog('style-dialog')" aria-label="Close style dialog">×</button>
         </div>
 
         <div class="modal-sections">
             <div>
-                <label class="control-label">Visual theme</label>
+                <label class="control-label" x-text="t('visualTheme')">Visual theme</label>
                 <div class="theme-list theme-list-grid">
                     <template x-for="theme in themes" :key="theme.slug">
                         <button type="button" class="theme-option" :class="{ active: state.theme === theme.slug }" @click="state.theme = theme.slug">
-                            <span class="theme-swatch" :style="`background: linear-gradient(135deg, ${theme.css_variables.canvas} 0%, ${theme.css_variables.header} 52%, ${theme.preview_badge_color} 52%)`">
+                            <span class="theme-swatch" :style="`--swatch-bg: ${theme.css_variables.paper}; --swatch-canvas: ${theme.css_variables.canvas}; --swatch-head: ${theme.css_variables.header}; --swatch-accent: ${theme.preview_badge_color}; --swatch-grid: ${theme.css_variables.grid}`">
+                                <span class="theme-swatch-bar"></span>
                                 <span class="theme-swatch-aa" :style="`color: ${theme.css_variables.ink}; font-family: ${theme.css_variables.displayFont}`">Aa</span>
                             </span>
                             <span class="theme-option-copy">
-                                <strong x-text="theme.name"></strong>
-                                <small x-text="theme.description"></small>
+                                <strong x-text="themeName(theme)"></strong>
+                                <small x-text="themeDescription(theme)"></small>
                             </span>
                             <span class="theme-check" x-show="state.theme === theme.slug" aria-hidden="true">✓</span>
                         </button>
@@ -652,15 +739,15 @@
             </div>
 
             <div class="modal-card-box">
-                <label class="control-label">Canvas &amp; PDF layout</label>
+                <label class="control-label" x-text="t('canvasPdfLayout')">Canvas &amp; PDF layout</label>
                 <div class="segmented" style="grid-template-columns: repeat(3, 1fr); margin-bottom: .75rem;">
-                    <button type="button" :class="{ active: state.layout === 'matrix' }" @click="setLayout('matrix')">Matrix</button>
-                    <button type="button" :class="{ active: state.layout === 'quarterly' }" @click="setLayout('quarterly')">Quarterly</button>
-                    <button type="button" :class="{ active: state.layout === 'monthly' }" @click="setLayout('monthly')">Monthly</button>
+                    <button type="button" :class="{ active: state.layout === 'matrix' }" @click="setLayout('matrix')" x-text="t('layoutMatrix')">Matrix</button>
+                    <button type="button" :class="{ active: state.layout === 'quarterly' }" @click="setLayout('quarterly')" x-text="t('layoutQuarterly')">Quarterly</button>
+                    <button type="button" :class="{ active: state.layout === 'monthly' }" @click="setLayout('monthly')" x-text="t('layoutMonthly')">Monthly</button>
                 </div>
                 <div class="field-grid">
                     <div>
-                        <label class="control-label sub" for="paper-size">Paper</label>
+                        <label class="control-label sub" for="paper-size" x-text="t('paper')">Paper</label>
                         <select id="paper-size" class="select-field" x-model="state.paperSize">
                             <option value="A4">A4</option>
                             <option value="A3">A3</option>
@@ -668,10 +755,10 @@
                         </select>
                     </div>
                     <div>
-                        <label class="control-label sub" for="orientation">Orientation</label>
+                        <label class="control-label sub" for="orientation" x-text="t('orientation')">Orientation</label>
                         <select id="orientation" class="select-field" x-model="state.orientation">
-                            <option value="landscape">Landscape</option>
-                            <option value="portrait">Portrait</option>
+                            <option value="landscape" x-text="t('landscape')">Landscape</option>
+                            <option value="portrait" x-text="t('portrait')">Portrait</option>
                         </select>
                     </div>
                 </div>
@@ -679,8 +766,8 @@
         </div>
 
         <div class="modal-actions">
-            <span class="helper-copy" style="margin:0;">PDF export matches your selected layout, theme, paper, and orientation.</span>
-            <button type="button" class="button button-primary" @click="closeDialog('style-dialog')">Done</button>
+            <span class="helper-copy" style="margin:0;" x-text="t('styleFooterHint')">PDF export matches your selected layout, theme, paper, and orientation.</span>
+            <button type="button" class="button button-primary" @click="closeDialog('style-dialog')" x-text="t('done')">Done</button>
         </div>
     </dialog>
 
@@ -688,33 +775,33 @@
     <dialog id="backup-dialog" class="planner-dialog" closedby="any" aria-labelledby="backup-modal-title">
         <div class="modal-header">
             <div>
-                <p class="modal-date-kicker">Local browser data</p>
-                <h1 id="backup-modal-title">Local backup &amp; reset</h1>
+                <p class="modal-date-kicker" x-text="t('backupKicker')">Local browser data</p>
+                <h1 id="backup-modal-title" x-text="t('backupTitle')">Local backup &amp; reset</h1>
             </div>
             <button type="button" class="icon-button dialog-close" @click="closeDialog('backup-dialog')" aria-label="Close backup dialog">×</button>
         </div>
 
         <div class="modal-sections">
             <div class="modal-card-box">
-                <label class="control-label">Backup, restore &amp; calendar export</label>
+                <label class="control-label" x-text="t('backupRestoreExport')">Backup, restore &amp; calendar export</label>
                 <div class="backup-actions-row">
-                    <button type="button" class="button button-soft" @click="downloadBackup">Download JSON</button>
-                    <button type="button" class="button button-soft" @click="downloadCalendar">Export .ics</button>
-                    <label class="button button-soft" for="restore-file" tabindex="0" @keydown.enter.prevent="$el.click()" @keydown.space.prevent="$el.click()">Restore JSON</label>
+                    <button type="button" class="button button-soft" @click="downloadBackup" x-text="t('downloadJson')">Download JSON</button>
+                    <button type="button" class="button button-soft" @click="downloadCalendar" x-text="t('exportIcs')">Export .ics</button>
+                    <label class="button button-soft" for="restore-file" tabindex="0" @keydown.enter.prevent="$el.click()" @keydown.space.prevent="$el.click()" x-text="t('restoreJson')">Restore JSON</label>
                 </div>
-                <p class="helper-copy" style="margin-top: 0;">Calendar export downloads an importable .ics file locally so you can import planned events and loaded holidays into Google Calendar, Apple Calendar, Outlook, or another compatible calendar.</p>
+                <p class="helper-copy" style="margin-top: 0;" x-text="t('icsHelp')"></p>
             </div>
 
             <div class="modal-card-box">
-                <label class="control-label">Reset workspace</label>
-                <button type="button" class="button button-danger button-full" @click="requestClearAll">Reset / clear all data</button>
-                <p class="helper-copy">Your planner lives in this browser only. PDF export temporarily sends selected planner data to the server for rendering and does not retain it as planner content. Export a backup before clearing it.</p>
+                <label class="control-label" x-text="t('resetWorkspace')">Reset workspace</label>
+                <button type="button" class="button button-danger button-full" @click="requestClearAll" x-text="t('resetButton')">Reset / clear all data</button>
+                <p class="helper-copy" x-text="t('backupPrivacyCopy')"></p>
             </div>
         </div>
 
         <div class="modal-actions">
-            <span class="helper-copy" style="margin:0;">Changes save automatically to this browser.</span>
-            <button type="button" class="button button-primary" @click="closeDialog('backup-dialog')">Done</button>
+            <span class="helper-copy" style="margin:0;" x-text="t('autoSaveNote')">Changes save automatically to this browser.</span>
+            <button type="button" class="button button-primary" @click="closeDialog('backup-dialog')" x-text="t('done')">Done</button>
         </div>
     </dialog>
 
@@ -723,19 +810,20 @@
         <div class="modal-header">
             <div>
                 <p class="modal-date-kicker" x-text="formatReadableDate(selectedDayDate || eventDraft.date)"></p>
-                <h1 id="event-modal-title" x-text="eventDraft.id ? 'Edit entry' : 'Plan this day'"></h1>
+                <h1 id="event-modal-title" x-text="eventDraft.id ? t('editEntry') : t('planThisDay')"></h1>
             </div>
             <button type="button" class="icon-button dialog-close" @click="closeEventDialog()" aria-label="Close dialog">×</button>
         </div>
 
         <div class="event-list" x-show="selectedDayDate && (dayAllEvents(selectedDayDate).length || dayHolidays(selectedDayDate).length)">
             <div class="event-list-head">
-                <span class="control-label" style="margin: 0;">On this day</span>
+                <span class="control-label" style="margin: 0;" x-text="t('onThisDay')">On this day</span>
                 <button
                     type="button"
                     class="mini-action"
                     x-show="eventDraft.id"
                     @click="resetDraft(selectedDayDate)"
+                    x-text="t('newEntry')"
                 >+ New entry</button>
             </div>
             <template x-for="event in dayAllEvents(selectedDayDate)" :key="event.id">
@@ -743,10 +831,10 @@
                     <span class="event-list-dot" :style="`--event-color: ${category(event.categoryId).color}`"></span>
                     <span class="event-list-copy">
                         <strong x-text="event.title"></strong>
-                        <small x-text="event.details || category(event.categoryId).name"></small>
+                        <small x-text="event.details || categoryName(category(event.categoryId))"></small>
                     </span>
                     <span class="button-row">
-                        <button type="button" class="mini-pill" @click="editEvent(event)">Edit</button>
+                        <button type="button" class="mini-pill" @click="editEvent(event)" x-text="t('edit')">Edit</button>
                         <button type="button" class="icon-button" @click="deleteEvent(event)" aria-label="Delete entry">×</button>
                     </span>
                 </div>
@@ -755,8 +843,8 @@
                 <div class="event-list-item is-holiday">
                     <span class="event-list-dot" :style="`--event-color: ${holiday.color}`"></span>
                     <span class="event-list-copy">
-                        <strong x-text="holiday.title"></strong>
-                        <small>Public holiday (read-only overlay)</small>
+                        <strong x-text="holidayTitle(holiday.title)"></strong>
+                        <small x-text="t('publicHolidayReadOnly')">Public holiday (read-only overlay)</small>
                     </span>
                 </div>
             </template>
@@ -764,19 +852,19 @@
 
         <form class="modal-form" @submit.prevent="saveEvent">
             <div>
-                <label class="control-label" for="event-title">Title</label>
+                <label class="control-label" for="event-title" x-text="t('titleLabel')">Title</label>
                 <input
                     id="event-title"
                     class="field"
                     x-model="eventDraft.title"
                     maxlength="160"
-                    placeholder="What needs a place in the year?"
+                    :placeholder="t('eventTitlePlaceholder')"
                     autofocus
                 >
             </div>
 
             <div>
-                <span class="control-label">Category</span>
+                <span class="control-label" x-text="t('categoryLabel')">Category</span>
                 <div class="category-picker">
                     <template x-for="cat in state.categories" :key="cat.id">
                         <button
@@ -787,7 +875,7 @@
                             @click="eventDraft.categoryId = cat.id"
                         >
                             <span class="legend-dot" :style="`--dot-color: ${cat.color}`"></span>
-                            <span x-text="cat.name"></span>
+                            <span x-text="categoryName(cat)"></span>
                         </button>
                     </template>
                 </div>
@@ -795,12 +883,12 @@
 
             <div class="field-grid">
                 <div>
-                    <label class="control-label" for="event-date">Start date</label>
+                    <label class="control-label" for="event-date" x-text="t('startDate')">Start date</label>
                     <input id="event-date" class="field" type="date" x-model="eventDraft.date">
                 </div>
                 <div>
                     <div class="section-head" style="margin-bottom: .35rem;">
-                        <label class="control-label" for="event-end-date" style="margin: 0;">End date</label>
+                        <label class="control-label" for="event-end-date" style="margin: 0;" x-text="t('endDate')">End date</label>
                         <div class="duration-presets">
                             <button type="button" @click="setDurationDays(1)">1d</button>
                             <button type="button" @click="setDurationDays(3)">3d</button>
@@ -812,15 +900,15 @@
             </div>
 
             <div>
-                <label class="control-label" for="event-details">Details / note</label>
-                <textarea id="event-details" class="textarea-field" x-model="eventDraft.details" maxlength="800" placeholder="A little context for later."></textarea>
+                <label class="control-label" for="event-details" x-text="t('detailsLabel')">Details / note</label>
+                <textarea id="event-details" class="textarea-field" x-model="eventDraft.details" maxlength="800" :placeholder="t('detailsPlaceholder')"></textarea>
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="button button-ghost" @click="closeEventDialog()">Cancel</button>
+                <button type="button" class="button button-ghost" @click="closeEventDialog()" x-text="t('cancel')">Cancel</button>
                 <div class="button-row">
-                    <button type="button" class="button button-danger" x-show="eventDraft.id" @click="deleteEvent(eventDraft)">Delete</button>
-                    <button type="submit" class="button button-primary" x-text="eventDraft.id ? 'Update entry' : 'Save entry'"></button>
+                    <button type="button" class="button button-danger" x-show="eventDraft.id" @click="deleteEvent(eventDraft)" x-text="t('delete')">Delete</button>
+                    <button type="submit" class="button button-primary" x-text="eventDraft.id ? t('updateEntry') : t('saveEntry')"></button>
                 </div>
             </div>
         </form>
@@ -830,15 +918,15 @@
     <dialog id="confirm-clear-dialog" class="planner-dialog planner-dialog--sm" closedby="any" aria-labelledby="confirm-clear-title">
         <div class="modal-header">
             <div>
-                <p class="modal-date-kicker">Local browser data</p>
-                <h1 id="confirm-clear-title">Reset planner?</h1>
+                <p class="modal-date-kicker" x-text="t('backupKicker')">Local browser data</p>
+                <h1 id="confirm-clear-title" x-text="t('confirmClearTitle')">Reset planner?</h1>
             </div>
             <button type="button" class="icon-button dialog-close" @click="cancelClearAll()" aria-label="Close confirmation">×</button>
         </div>
-        <p class="confirm-copy">This removes every locally stored entry, note, and custom category from this browser and restores the starter template. Download a JSON backup first if you want to keep your work.</p>
+        <p class="confirm-copy" x-text="t('confirmClearCopy')"></p>
         <div class="modal-actions">
-            <button type="button" class="button button-soft" autofocus @click="cancelClearAll()">Cancel</button>
-            <button type="button" class="button button-danger" @click="confirmClearAll()">Clear everything</button>
+            <button type="button" class="button button-soft" autofocus @click="cancelClearAll()" x-text="t('cancel')">Cancel</button>
+            <button type="button" class="button button-danger" @click="confirmClearAll()" x-text="t('clearEverything')">Clear everything</button>
         </div>
     </dialog>
 

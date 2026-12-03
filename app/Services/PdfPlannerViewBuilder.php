@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\PlannerTranslations;
 use Carbon\CarbonImmutable;
 
 final class PdfPlannerViewBuilder
@@ -14,6 +15,17 @@ final class PdfPlannerViewBuilder
      */
     public function build(array $planner): array
     {
+        $language = PlannerTranslations::normalizeLocale(is_string($planner['language'] ?? null) ? $planner['language'] : 'en');
+        $translations = PlannerTranslations::forLocale($language);
+        $pdfText = $translations['pdf'];
+
+        $planner['displayTitle'] = PlannerTranslations::translateDefaultTitle((string) ($planner['title'] ?? ''), $language);
+        $planner['displaySubtitle'] = PlannerTranslations::translateDefaultSubtitle(
+            (string) ($planner['subtitle'] ?? ''),
+            (string) ($planner['description'] ?? ''),
+            $language,
+        );
+
         $vars = is_array($planner['theme_variables'] ?? null) ? $planner['theme_variables'] : [];
         $paper = $this->normalizeHex((string) ($vars['paper'] ?? '#ffffff'), '#ffffff');
         $ink = $this->normalizeHex((string) ($vars['ink'] ?? '#1e2530'), '#1e2530');
@@ -25,9 +37,10 @@ final class PdfPlannerViewBuilder
         $isDark = $this->relativeLuminance($paper) < 0.35;
 
         $displayFontRaw = strtolower((string) ($vars['displayFont'] ?? 'arial'));
-        $displayFont = str_contains($displayFontRaw, 'georgia') || str_contains($displayFontRaw, 'serif')
-            ? 'DejaVu Serif, serif'
-            : 'DejaVu Sans, sans-serif';
+        $useSerif = str_contains($displayFontRaw, 'georgia') || str_contains($displayFontRaw, 'serif');
+        $displayFont = $language === 'my'
+            ? 'pyidaungsu, dejavusans, sans-serif'
+            : ($useSerif ? 'dejavuserif, pyidaungsu, serif' : 'dejavusans, pyidaungsu, sans-serif');
 
         $themeSlug = (string) ($planner['theme'] ?? 'executive-minimalist');
         $themePalettes = [
@@ -57,18 +70,19 @@ final class PdfPlannerViewBuilder
             'monthHeaderBg' => $this->blendHex($accentSoft, $paper, $isDark ? 0.45 : 0.50),
             'noteBg' => $this->blendHex($accentSoft, $paper, $isDark ? 0.24 : 0.25),
             'displayFont' => $displayFont,
-            'bodyFont' => 'DejaVu Sans, sans-serif',
+            'bodyFont' => $language === 'my' ? 'pyidaungsu, dejavusans, sans-serif' : 'dejavusans, pyidaungsu, sans-serif',
         ];
 
         $categories = collect($planner['categories'] ?? [])
             ->filter(fn ($cat): bool => is_array($cat) && isset($cat['id']))
-            ->mapWithKeys(function (array $cat) use ($paper, $ink, $isDark, $accent): array {
+            ->mapWithKeys(function (array $cat) use ($paper, $ink, $isDark, $accent, $language): array {
                 $color = $this->normalizeHex((string) ($cat['color'] ?? $accent), $accent);
+                $rawName = (string) ($cat['name'] ?? 'Category');
 
                 return [
                     (string) $cat['id'] => [
                         'id' => (string) $cat['id'],
-                        'name' => (string) ($cat['name'] ?? 'Category'),
+                        'name' => PlannerTranslations::translateDefaultCategoryName($rawName, $language),
                         'color' => $color,
                         'chipBg' => $this->blendHex($color, $paper, $isDark ? 0.26 : 0.16),
                         'chipText' => $ink,
@@ -79,17 +93,21 @@ final class PdfPlannerViewBuilder
 
         $year = (int) $planner['year'];
         $weekStart = ($planner['week_start'] ?? 'monday') === 'sunday' ? 'sunday' : 'monday';
-        $weekdays = $weekStart === 'monday'
-            ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
-            : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+        $weekdays = $weekStart === 'monday' ? $translations['weekdays_monday'] : $translations['weekdays_sunday'];
         $weekendCols = $weekStart === 'monday' ? [5, 6] : [0, 6];
 
         $events = collect($planner['events'] ?? [])->filter(fn ($e): bool => is_array($e));
         $holidays = collect($planner['holidays'] ?? [])->filter(fn ($h): bool => is_array($h));
+        $monthlyNotesRaw = is_array($planner['monthly_notes'] ?? null) ? $planner['monthly_notes'] : [];
+        $quarterlyNotesRaw = is_array($planner['quarterly_notes'] ?? null) ? $planner['quarterly_notes'] : [];
 
         $months = [];
         for ($month = 1; $month <= 12; $month++) {
             $first = CarbonImmutable::create($year, $month, 1);
+            $mStart = $first->startOfMonth()->toDateString();
+            $mEnd = $first->endOfMonth()->toDateString();
+            $monthKey = str_pad((string) $month, 2, '0', STR_PAD_LEFT);
+
             $offset = $weekStart === 'monday' ? ($first->dayOfWeekIso - 1) : $first->dayOfWeek;
             $cells = array_fill(0, $offset, null);
 
@@ -115,11 +133,12 @@ final class PdfPlannerViewBuilder
 
                 $dayHolidays = $holidays
                     ->where('date', $date)
-                    ->map(function (array $holiday) use ($paper, $ink, $isDark): array {
+                    ->map(function (array $holiday) use ($paper, $ink, $isDark, $language): array {
                         $color = $this->normalizeHex((string) ($holiday['color'] ?? '#d78b58'), '#d78b58');
+                        $rawTitle = (string) ($holiday['title'] ?? '');
 
                         return [
-                            'title' => (string) ($holiday['title'] ?? ''),
+                            'title' => PlannerTranslations::translateHolidayTitle($rawTitle, $language),
                             'color' => $color,
                             'chipBg' => $this->blendHex($color, $paper, $isDark ? 0.24 : 0.16),
                             'chipText' => $ink,
@@ -142,31 +161,163 @@ final class PdfPlannerViewBuilder
             }
 
             $weeks = array_chunk($cells, 7);
-            $season = match (true) {
-                $month === 12 || $month <= 2 => ['key' => 'winter', 'label' => 'WIN', 'color' => $isDark ? '#55d6d2' : '#5b8db8'],
-                $month <= 5 => ['key' => 'spring', 'label' => 'SPR', 'color' => '#5f9a6d'],
-                $month <= 8 => ['key' => 'summer', 'label' => 'SUM', 'color' => '#c98a36'],
-                default => ['key' => 'autumn', 'label' => 'AUT', 'color' => '#b55e41'],
+            $seasonKey = match (true) {
+                $month === 12 || $month <= 2 => 'winter',
+                $month <= 5 => 'spring',
+                $month <= 8 => 'summer',
+                default => 'autumn',
             };
-            $monthEventCount = $events->filter(function (array $event) use ($first): bool {
-                $mStart = $first->startOfMonth()->toDateString();
-                $mEnd = $first->endOfMonth()->toDateString();
+            $seasonColor = match ($seasonKey) {
+                'winter' => $isDark ? '#55d6d2' : '#5b8db8',
+                'spring' => '#5f9a6d',
+                'summer' => '#c98a36',
+                default => '#b55e41',
+            };
 
-                return ($event['date'] ?? '') <= $mEnd && ($event['endDate'] ?? $event['date'] ?? '') >= $mStart;
-            })->count();
-            $monthHolidayCount = $holidays->filter(fn (array $h): bool => str_starts_with((string) ($h['date'] ?? ''), $first->format('Y-m-')))->count();
+            $monthEvents = $events
+                ->filter(fn (array $event): bool => ($event['date'] ?? '') <= $mEnd && ($event['endDate'] ?? $event['date'] ?? '') >= $mStart)
+                ->map(function (array $event) use ($categories, $accent, $accentSoft, $ink, $translations): array {
+                    $catId = (string) ($event['categoryId'] ?? '');
+                    $cat = $categories[$catId] ?? null;
+                    $start = (string) ($event['date'] ?? '');
+                    $end = (string) ($event['endDate'] ?? $start);
+
+                    return [
+                        'kind' => 'event',
+                        'date' => $start,
+                        'endDate' => $end,
+                        'shortDate' => $this->formatShortDateRange($start, $end, $translations['months_short']),
+                        'title' => (string) ($event['title'] ?? ''),
+                        'details' => (string) ($event['details'] ?? ''),
+                        'categoryName' => $cat['name'] ?? '',
+                        'color' => $cat['color'] ?? $accent,
+                        'chipBg' => $cat['chipBg'] ?? $accentSoft,
+                        'chipText' => $cat['chipText'] ?? $ink,
+                    ];
+                });
+
+            $monthHolidays = $holidays
+                ->filter(fn (array $h): bool => str_starts_with((string) ($h['date'] ?? ''), $first->format('Y-m-')))
+                ->map(function (array $holiday) use ($paper, $ink, $isDark, $language, $pdfText, $translations): array {
+                    $color = $this->normalizeHex((string) ($holiday['color'] ?? '#d78b58'), '#d78b58');
+                    $date = (string) ($holiday['date'] ?? '');
+
+                    return [
+                        'kind' => 'holiday',
+                        'date' => $date,
+                        'endDate' => $date,
+                        'shortDate' => $this->formatShortDateRange($date, $date, $translations['months_short']),
+                        'title' => PlannerTranslations::translateHolidayTitle((string) ($holiday['title'] ?? ''), $language),
+                        'details' => '',
+                        'categoryName' => $pdfText['holiday_tag'],
+                        'color' => $color,
+                        'chipBg' => $this->blendHex($color, $paper, $isDark ? 0.24 : 0.16),
+                        'chipText' => $ink,
+                    ];
+                });
+
+            $agenda = $monthEvents
+                ->concat($monthHolidays)
+                ->sortBy([
+                    ['date', 'asc'],
+                    ['kind', 'asc'],
+                    ['title', 'asc'],
+                ])
+                ->values()
+                ->all();
+
+            $rawNote = $monthlyNotesRaw[$monthKey] ?? $monthlyNotesRaw[(string) $month] ?? [];
+            $monthlyNote = [
+                'focus' => is_array($rawNote) ? trim((string) ($rawNote['focus'] ?? '')) : '',
+                'goals' => is_array($rawNote) ? trim((string) ($rawNote['goals'] ?? '')) : '',
+                'notes' => is_array($rawNote) ? trim((string) ($rawNote['notes'] ?? '')) : '',
+            ];
 
             $months[] = [
                 'index' => $month - 1,
-                'number' => str_pad((string) $month, 2, '0', STR_PAD_LEFT),
-                'name' => $first->format('F'),
-                'shortName' => $first->format('M'),
-                'season' => $season['key'],
-                'seasonLabel' => $season['label'],
-                'seasonColor' => $season['color'],
-                'entryCount' => $monthEventCount + $monthHolidayCount,
+                'number' => $monthKey,
+                'name' => $translations['months'][$month],
+                'shortName' => $translations['months_short'][$month],
+                'season' => $seasonKey,
+                'seasonLabel' => $translations['seasons'][$seasonKey],
+                'seasonColor' => $seasonColor,
+                'entryCount' => count($agenda),
+                'agenda' => $agenda,
+                'monthlyNote' => $monthlyNote,
                 'weeks' => $weeks,
                 'weekCount' => count($weeks),
+            ];
+        }
+
+        $quarters = [];
+        for ($q = 0; $q < 4; $q++) {
+            $qLabel = 'Q'.($q + 1);
+            $qMonths = array_slice($months, $q * 3, 3);
+            $qStart = sprintf('%04d-%02d-01', $year, ($q * 3) + 1);
+            $qEnd = CarbonImmutable::create($year, ($q * 3) + 3, 1)->endOfMonth()->toDateString();
+
+            $qEvents = $events
+                ->filter(fn (array $event): bool => ($event['date'] ?? '') <= $qEnd && ($event['endDate'] ?? $event['date'] ?? '') >= $qStart)
+                ->map(function (array $event) use ($categories, $accent, $accentSoft, $ink, $translations): array {
+                    $catId = (string) ($event['categoryId'] ?? '');
+                    $cat = $categories[$catId] ?? null;
+                    $start = (string) ($event['date'] ?? '');
+                    $end = (string) ($event['endDate'] ?? $start);
+
+                    return [
+                        'kind' => 'event',
+                        'date' => $start,
+                        'shortDate' => $this->formatShortDateRange($start, $end, $translations['months_short']),
+                        'title' => (string) ($event['title'] ?? ''),
+                        'categoryName' => $cat['name'] ?? '',
+                        'color' => $cat['color'] ?? $accent,
+                        'chipBg' => $cat['chipBg'] ?? $accentSoft,
+                        'chipText' => $cat['chipText'] ?? $ink,
+                    ];
+                });
+
+            $qHolidays = $holidays
+                ->filter(function (array $h) use ($qStart, $qEnd): bool {
+                    $d = (string) ($h['date'] ?? '');
+
+                    return $d >= $qStart && $d <= $qEnd;
+                })
+                ->map(function (array $holiday) use ($paper, $ink, $isDark, $language, $pdfText, $translations): array {
+                    $color = $this->normalizeHex((string) ($holiday['color'] ?? '#d78b58'), '#d78b58');
+                    $date = (string) ($holiday['date'] ?? '');
+
+                    return [
+                        'kind' => 'holiday',
+                        'date' => $date,
+                        'shortDate' => $this->formatShortDateRange($date, $date, $translations['months_short']),
+                        'title' => PlannerTranslations::translateHolidayTitle((string) ($holiday['title'] ?? ''), $language),
+                        'categoryName' => $pdfText['holiday_tag'],
+                        'color' => $color,
+                        'chipBg' => $this->blendHex($color, $paper, $isDark ? 0.24 : 0.16),
+                        'chipText' => $ink,
+                    ];
+                });
+
+            $qHighlights = $qEvents
+                ->concat($qHolidays)
+                ->sortBy([
+                    ['date', 'asc'],
+                    ['kind', 'asc'],
+                    ['title', 'asc'],
+                ])
+                ->values()
+                ->all();
+
+            $rawQNote = $quarterlyNotesRaw[$qLabel] ?? [];
+            $quarters[] = [
+                'number' => $q + 1,
+                'label' => $qLabel,
+                'months' => $qMonths,
+                'rangeLabel' => $qMonths[0]['name'].' — '.$qMonths[2]['name'].' · '.$year,
+                'entryCount' => count($qHighlights),
+                'highlights' => $qHighlights,
+                'focus' => is_array($rawQNote) ? trim((string) ($rawQNote['focus'] ?? '')) : '',
+                'notes' => is_array($rawQNote) ? trim((string) ($rawQNote['notes'] ?? '')) : '',
             ];
         }
 
@@ -175,6 +326,8 @@ final class PdfPlannerViewBuilder
 
         return [
             'planner' => $planner,
+            'lang' => $language,
+            'i18n' => $pdfText,
             'year' => $year,
             'weekStart' => $weekStart,
             'weekdays' => $weekdays,
@@ -182,11 +335,36 @@ final class PdfPlannerViewBuilder
             'theme' => $theme,
             'categories' => $categories,
             'months' => $months,
+            'quarters' => $quarters,
             'paperSize' => $paperSize,
             'orientation' => $orientation,
             'isLandscape' => $orientation === 'landscape',
             'pageBounds' => $this->pageBounds($paperSize, $orientation),
         ];
+    }
+
+    /**
+     * @param  array<int, string>  $monthsShort
+     */
+    private function formatShortDateRange(string $start, string $end, array $monthsShort): string
+    {
+        if (! preg_match('/^\d{4}-(\d{2})-(\d{2})$/', $start, $sMatch)) {
+            return $start;
+        }
+        $sMonth = $monthsShort[(int) $sMatch[1]] ?? $sMatch[1];
+        $sDay = (int) $sMatch[2];
+
+        if ($end === '' || $end === $start || ! preg_match('/^\d{4}-(\d{2})-(\d{2})$/', $end, $eMatch)) {
+            return "{$sMonth} {$sDay}";
+        }
+        $eMonth = $monthsShort[(int) $eMatch[1]] ?? $eMatch[1];
+        $eDay = (int) $eMatch[2];
+
+        if ($sMatch[1] === $eMatch[1]) {
+            return "{$sMonth} {$sDay}–{$eDay}";
+        }
+
+        return "{$sMonth} {$sDay} → {$eMonth} {$eDay}";
     }
 
     /**

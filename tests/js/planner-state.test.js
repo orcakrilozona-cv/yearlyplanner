@@ -92,3 +92,20 @@ test('drops malformed holiday records from API data', () => {
         { date: '2026-02-01', title: 'Valid', color: '#ffffff' },
     ], 2026), [{ date: '2026-02-01', title: 'Valid', color: '#ffffff' }]);
 });
+
+test('normalizes language, monthlyNotes, and quarterlyNotes safely', () => {
+    const state = normalizePlannerState({
+        language: 'my',
+        monthlyNotes: {
+            '01': { focus: 'Focus Jan', goals: 'Goal 1', notes: 'Note 1' },
+        },
+        quarterlyNotes: {
+            Q1: { focus: 'Q1 Focus', notes: 'Q1 Note' },
+        },
+    }, defaults);
+
+    assert.equal(state.language, 'my');
+    assert.deepEqual(state.monthlyNotes['01'], { focus: 'Focus Jan', goals: 'Goal 1', notes: 'Note 1' });
+    assert.deepEqual(state.monthlyNotes['12'], { focus: '', goals: '', notes: '' });
+    assert.deepEqual(state.quarterlyNotes.Q1, { focus: 'Q1 Focus', notes: 'Q1 Note' });
+});

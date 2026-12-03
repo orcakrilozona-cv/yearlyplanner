@@ -157,6 +157,55 @@ export function normalizeHolidays(input, year) {
     }, []);
 }
 
+export function defaultMonthlyNotes() {
+    const map = {};
+    for (let m = 1; m <= 12; m += 1) {
+        map[String(m).padStart(2, '0')] = { focus: '', goals: '', notes: '' };
+    }
+    return map;
+}
+
+export function defaultQuarterlyNotes() {
+    return {
+        Q1: { focus: '', notes: '' },
+        Q2: { focus: '', notes: '' },
+        Q3: { focus: '', notes: '' },
+        Q4: { focus: '', notes: '' },
+    };
+}
+
+export function normalizeMonthlyNotes(input) {
+    const base = defaultMonthlyNotes();
+    if (!input || typeof input !== 'object') return base;
+    for (let m = 1; m <= 12; m += 1) {
+        const key = String(m).padStart(2, '0');
+        const entry = input[key] || input[String(m)] || input[String(m - 1)];
+        if (entry && typeof entry === 'object') {
+            base[key] = {
+                focus: cleanText(entry.focus, 240),
+                goals: cleanText(entry.goals, 1200),
+                notes: cleanText(entry.notes, 2000),
+            };
+        }
+    }
+    return base;
+}
+
+export function normalizeQuarterlyNotes(input) {
+    const base = defaultQuarterlyNotes();
+    if (!input || typeof input !== 'object') return base;
+    ['Q1', 'Q2', 'Q3', 'Q4'].forEach((key) => {
+        const entry = input[key];
+        if (entry && typeof entry === 'object') {
+            base[key] = {
+                focus: cleanText(entry.focus, 240),
+                notes: cleanText(entry.notes, 1200),
+            };
+        }
+    });
+    return base;
+}
+
 export function normalizePlannerState(input, defaults) {
     const source = input && typeof input === 'object' ? input : {};
     const categories = normalizeCategories(source.categories, defaults.categories);
@@ -164,6 +213,7 @@ export function normalizePlannerState(input, defaults) {
 
     return {
         ...defaults,
+        language: source.language === 'my' ? 'my' : (defaults.language === 'my' ? 'my' : 'en'),
         year: normalizeYear(source.year, defaults.year),
         weekStart: source.weekStart === 'sunday' ? 'sunday' : 'monday',
         title: cleanText(source.title, 120) || defaults.title,
@@ -173,6 +223,8 @@ export function normalizePlannerState(input, defaults) {
         vision: cleanText(source.vision, 1200),
         notes: cleanText(source.notes, 4000),
         milestones: cleanText(source.milestones, 4000),
+        monthlyNotes: normalizeMonthlyNotes(source.monthlyNotes || source.monthly_notes),
+        quarterlyNotes: normalizeQuarterlyNotes(source.quarterlyNotes || source.quarterly_notes),
         theme: typeof source.theme === 'string' && /^[a-z0-9-]+$/.test(source.theme) ? source.theme : defaults.theme,
         layout: ['matrix', 'quarterly', 'monthly'].includes(source.layout) ? source.layout : defaults.layout,
         paperSize: ['A4', 'A3', 'Letter'].includes(source.paperSize) ? source.paperSize : defaults.paperSize,

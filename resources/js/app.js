@@ -1,12 +1,21 @@
 import Alpine from 'alpinejs';
 import { buildCalendarIcs } from './calendar-export';
 import {
+    CATEGORY_MY_DEFAULTS,
+    HOLIDAY_MY_TITLES,
+    PRESET_MY_TRANSLATIONS,
+    THEME_MY_TRANSLATIONS,
+    TRANSLATIONS,
+} from './i18n';
+import {
     MAX_BACKUP_BYTES,
     MAX_YEAR,
     MIN_YEAR,
     dateKey,
     dateOverlapsYear,
     daysInMonth,
+    defaultMonthlyNotes,
+    defaultQuarterlyNotes,
     groupEvents,
     migrateStoredState,
     monthBounds,
@@ -88,6 +97,155 @@ function wireDialogEnhancements(dialog, onCloseCallback) {
     }
 }
 
+function wireStudioMenu(trigger, popover) {
+    if (!trigger || !popover || popover.dataset.enhanced === 'true') return;
+    popover.dataset.enhanced = 'true';
+
+    const menu = popover.querySelector('[focusgroup~="menu"]');
+    if (!menu) return;
+
+    let enterOnOpen = false;
+    let pointerOpen = false;
+    const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+    const supportsAnchor = Boolean(window.CSS?.supports?.('position-area', 'block-end'));
+
+    const isOpen = () => (supportsPopover ? popover.matches(':popover-open') : popover.hasAttribute('data-fallback-open'));
+    const enabledItems = () => [...menu.querySelectorAll('button')]
+        .filter((item) => !item.disabled && item.getAttribute('aria-disabled') !== 'true');
+
+    const positionFallbackMenu = () => {
+        if (supportsAnchor || !isOpen()) return;
+        const rect = trigger.getBoundingClientRect();
+        const menuRect = popover.getBoundingClientRect();
+        const left = Math.max(8, Math.min(rect.right - menuRect.width, window.innerWidth - menuRect.width - 8));
+        let top = rect.bottom + 6;
+        if (top + menuRect.height > window.innerHeight - 8 && rect.top - menuRect.height - 6 >= 8) {
+            top = rect.top - menuRect.height - 6;
+        }
+        popover.style.left = `${left}px`;
+        popover.style.top = `${Math.max(8, top)}px`;
+    };
+
+    const closeMenu = () => {
+        if (!isOpen()) return;
+        if (supportsPopover) {
+            popover.hidePopover();
+        } else {
+            popover.removeAttribute('data-fallback-open');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+    };
+
+    const syncOpenState = (open) => {
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            positionFallbackMenu();
+            if (enterOnOpen) {
+                enterOnOpen = false;
+                requestAnimationFrame(() => enabledItems()[0]?.focus());
+            } else if (pointerOpen) {
+                pointerOpen = false;
+                trigger.focus({ preventScroll: true });
+            }
+        } else {
+            enterOnOpen = false;
+            pointerOpen = false;
+        }
+    };
+
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        trigger.addEventListener('click', () => {
+            if (supportsPopover) {
+                popover.togglePopover({ source: trigger });
+            } else {
+                const nextOpen = !isOpen();
+                popover.toggleAttribute('data-fallback-open', nextOpen);
+                syncOpenState(nextOpen);
+            }
+        });
+    }
+
+    trigger.addEventListener('pointerdown', () => {
+        pointerOpen = true;
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            pointerOpen = false;
+            enterOnOpen = true;
+            if (!isOpen()) {
+                trigger.click();
+            } else {
+                enterOnOpen = false;
+                enabledItems()[0]?.focus();
+            }
+        } else if (e.key === 'Enter' || e.key === ' ') {
+            pointerOpen = false;
+            enterOnOpen = true;
+        }
+    });
+
+    if (supportsPopover) {
+        popover.addEventListener('toggle', (e) => {
+            syncOpenState(e.newState === 'open');
+        });
+    } else {
+        document.addEventListener('pointerdown', (e) => {
+            if (isOpen() && !popover.contains(e.target) && !trigger.contains(e.target)) {
+                closeMenu();
+            }
+        });
+    }
+
+    if (!('focusGroup' in HTMLElement.prototype)) {
+        menu.setAttribute('role', 'menu');
+        menu.querySelectorAll('button:not([role])').forEach((item) => {
+            item.setAttribute('role', 'menuitem');
+        });
+        menu.addEventListener('keydown', (e) => {
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+            const items = enabledItems();
+            const current = items.indexOf(document.activeElement);
+            if (current < 0 || items.length === 0) return;
+            const next = e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                    ? items.length - 1
+                    : (current + (e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            items[next].focus({ preventScroll: true });
+        }, true);
+    }
+
+    menu.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closeMenu();
+            trigger.focus();
+        } else if (e.key === 'Tab') {
+            closeMenu();
+        }
+    });
+
+    menu.addEventListener('pointermove', (e) => {
+        const item = e.target.closest('button');
+        if (item && menu.contains(item) && !item.disabled && document.activeElement !== item) {
+            item.focus({ preventScroll: true });
+        }
+    });
+
+    document.addEventListener('focusin', (e) => {
+        if (isOpen() && !popover.contains(e.target) && e.target !== trigger) {
+            closeMenu();
+        }
+    });
+
+    window.addEventListener('resize', positionFallbackMenu);
+}
+
 Alpine.data('plannerApp', (config = {}) => ({
     storageKey: 'yearly-planner.v2',
     legacyStorageKey: 'yearly-planner.v1',
@@ -117,6 +275,7 @@ Alpine.data('plannerApp', (config = {}) => ({
     holidayPresets: config.holidayPresets || [],
     presetColors: ['#5877a5', '#a7644f', '#78917d', '#8e3f4f', '#c78c3c', '#55a8b8', '#7e6bc4', '#4d6b53'],
     state: {
+        language: 'en',
         year: new Date().getFullYear(),
         weekStart: 'monday',
         title: 'The year, intentionally arranged.',
@@ -126,6 +285,8 @@ Alpine.data('plannerApp', (config = {}) => ({
         vision: '',
         notes: '',
         milestones: '',
+        monthlyNotes: defaultMonthlyNotes(),
+        quarterlyNotes: defaultQuarterlyNotes(),
         theme: 'executive-minimalist',
         layout: 'matrix',
         paperSize: 'A4',
@@ -149,14 +310,31 @@ Alpine.data('plannerApp', (config = {}) => ({
         }
         this.$watch('state', () => this.schedulePersist(), { deep: true });
         this.$watch('state.theme', () => this.applyTheme());
+        this.$watch('state.language', () => this.applyLanguage());
         this.$watch('state.year', () => {
             this.state.holidays = [];
             if (this.state.holidayPreset) this.loadHolidays();
         });
         this.applyTheme();
+        this.applyLanguage();
         window.addEventListener('storage', this.handleStorageEvent.bind(this));
 
         this.$nextTick(() => {
+            wireStudioMenu(document.getElementById('studio-menu-trigger'), document.getElementById('studio-menu'));
+            const creditsDialog = document.getElementById('credits-dialog');
+            const creditsTrigger = document.getElementById('credits-trigger');
+            if (creditsDialog && creditsTrigger) {
+                wireDialogEnhancements(creditsDialog, () => {
+                    if (creditsTrigger.isConnected) {
+                        requestAnimationFrame(() => creditsTrigger.focus());
+                    }
+                });
+                creditsTrigger.addEventListener('click', () => {
+                    if (!creditsDialog.open) creditsDialog.showModal();
+                });
+                document.getElementById('credits-close-top')?.addEventListener('click', () => closeTopLayerDialog(creditsDialog));
+                document.getElementById('credits-close-btn')?.addEventListener('click', () => closeTopLayerDialog(creditsDialog));
+            }
             ['plan-dialog', 'entries-dialog', 'style-dialog', 'backup-dialog', 'event-dialog', 'confirm-clear-dialog'].forEach((id) => {
                 wireDialogEnhancements(document.getElementById(id), () => {
                     if (this.activeDialog === id) {
@@ -318,6 +496,13 @@ Alpine.data('plannerApp', (config = {}) => ({
         }
     },
 
+    stepYear(delta) {
+        const next = Math.min(MAX_YEAR, Math.max(MIN_YEAR, (Number(this.state.year) || new Date().getFullYear()) + delta));
+        if (next !== Number(this.state.year)) {
+            this.state.year = next;
+        }
+    },
+
     applyTheme() {
         const variables = this.themeVariables;
         Object.entries(variables).forEach(([key, value]) => {
@@ -325,6 +510,109 @@ Alpine.data('plannerApp', (config = {}) => ({
             document.documentElement.style.setProperty(cssKey, value);
         });
         document.documentElement.style.colorScheme = this.isDarkTheme ? 'dark' : 'light';
+    },
+
+    applyLanguage() {
+        const lang = this.state.language === 'my' ? 'my' : 'en';
+        document.documentElement.lang = lang;
+        document.title = lang === 'my'
+            ? `${this.t('brandTitle')} — ${this.t('browserLocal')}`
+            : 'Yearly Planner — private by design';
+    },
+
+    setLanguage(lang) {
+        this.state.language = lang === 'my' ? 'my' : 'en';
+    },
+
+    t(key, vars = {}) {
+        const lang = this.state.language === 'my' ? 'my' : 'en';
+        let str = TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+        if (typeof str !== 'string') return str;
+        Object.entries(vars).forEach(([k, v]) => {
+            str = str.replaceAll(`{${k}}`, String(v));
+        });
+        return str;
+    },
+
+    displayTitle() {
+        if (this.state.language === 'my' && this.state.title === TRANSLATIONS.en.defaultTitle) {
+            return TRANSLATIONS.my.defaultTitle;
+        }
+        return this.state.title || this.t('untitledYear');
+    },
+
+    displaySubtitle() {
+        const raw = this.state.subtitle || this.state.description;
+        if (this.state.language === 'my' && raw === TRANSLATIONS.en.defaultSubtitle) {
+            return TRANSLATIONS.my.defaultSubtitle;
+        }
+        return raw || this.t('defaultSubtitle');
+    },
+
+    themeName(theme) {
+        if (!theme) return '';
+        if (this.state.language === 'my' && THEME_MY_TRANSLATIONS[theme.slug]) {
+            return THEME_MY_TRANSLATIONS[theme.slug].name;
+        }
+        return theme.name;
+    },
+
+    themeDescription(theme) {
+        if (!theme) return '';
+        if (this.state.language === 'my' && THEME_MY_TRANSLATIONS[theme.slug]) {
+            return THEME_MY_TRANSLATIONS[theme.slug].description;
+        }
+        return theme.description;
+    },
+
+    presetLabel(preset) {
+        if (!preset) return '';
+        if (this.state.language === 'my' && PRESET_MY_TRANSLATIONS[preset.code]) {
+            const tr = PRESET_MY_TRANSLATIONS[preset.code];
+            return `${tr.name} · ${tr.region}`;
+        }
+        return `${preset.name} · ${preset.region}`;
+    },
+
+    categoryName(cat) {
+        if (!cat) return '';
+        if (this.state.language === 'my' && CATEGORY_MY_DEFAULTS[cat.name]) {
+            return CATEGORY_MY_DEFAULTS[cat.name];
+        }
+        return cat.name;
+    },
+
+    holidayTitle(title) {
+        if (this.state.language === 'my' && HOLIDAY_MY_TITLES[title]) {
+            return HOLIDAY_MY_TITLES[title];
+        }
+        return title;
+    },
+
+    monthNote(monthIndex) {
+        const key = String(Number(monthIndex) + 1).padStart(2, '0');
+        if (!this.state.monthlyNotes || typeof this.state.monthlyNotes !== 'object') {
+            this.state.monthlyNotes = defaultMonthlyNotes();
+        }
+        if (!this.state.monthlyNotes[key]) {
+            this.state.monthlyNotes[key] = { focus: '', goals: '', notes: '' };
+        }
+        return this.state.monthlyNotes[key];
+    },
+
+    quarterNote(label) {
+        if (!this.state.quarterlyNotes || typeof this.state.quarterlyNotes !== 'object') {
+            this.state.quarterlyNotes = defaultQuarterlyNotes();
+        }
+        if (!this.state.quarterlyNotes[label]) {
+            this.state.quarterlyNotes[label] = { focus: '', notes: '' };
+        }
+        return this.state.quarterlyNotes[label];
+    },
+
+    monthHeaderFocus(monthIndex) {
+        const note = this.monthNote(monthIndex);
+        return note.focus || this.state.vision || this.state.description || this.t('monthFocusPlaceholder');
     },
 
     restoreLocal() {
@@ -350,7 +638,7 @@ Alpine.data('plannerApp', (config = {}) => ({
             localStorage.setItem(this.storageKey, JSON.stringify(storageEnvelope(this.state)));
             this.storageAvailable = true;
         } catch {
-            if (this.storageAvailable) this.showToast('Changes remain in memory because browser storage is unavailable.');
+            if (this.storageAvailable) this.showToast(this.t('toastStorageUnavailable'));
             this.storageAvailable = false;
         }
     },
@@ -364,6 +652,7 @@ Alpine.data('plannerApp', (config = {}) => ({
         this.storageConflict = false;
         this.restoreLocal();
         this.applyTheme();
+        this.applyLanguage();
         if (this.state.holidayPreset) this.loadHolidays();
     },
 
@@ -422,13 +711,15 @@ Alpine.data('plannerApp', (config = {}) => ({
         }
     },
 
-    async openDialog(id, focusSelector = null) {
+    async openDialog(id, focusSelector = null, returnFocusTarget = null) {
         if (this.activeDialog && this.activeDialog !== id) {
             await this.closeDialog(this.activeDialog);
         }
         const dialog = document.getElementById(id);
         if (!dialog) return;
-        this.dialogFocusTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        this.dialogFocusTarget = returnFocusTarget instanceof HTMLElement
+            ? returnFocusTarget
+            : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
         this.activeDialog = id;
         if (!dialog.open) dialog.showModal();
         if (focusSelector) {
@@ -436,6 +727,20 @@ Alpine.data('plannerApp', (config = {}) => ({
                 dialog.querySelector(focusSelector)?.focus();
             });
         }
+    },
+
+    openMenuDialog(id, focusSelector = null) {
+        const popover = document.getElementById('studio-menu');
+        const trigger = document.getElementById('studio-menu-trigger');
+        if (popover) {
+            if (typeof popover.hidePopover === 'function' && popover.matches(':popover-open')) {
+                popover.hidePopover();
+            } else if (popover.hasAttribute('data-fallback-open')) {
+                popover.removeAttribute('data-fallback-open');
+                trigger?.setAttribute('aria-expanded', 'false');
+            }
+        }
+        return this.openDialog(id, focusSelector, trigger);
     },
 
     async closeDialog(id) {
@@ -502,15 +807,15 @@ Alpine.data('plannerApp', (config = {}) => ({
         anchor.download = `yearly-planner-${this.state.year}.json`;
         anchor.click();
         URL.revokeObjectURL(url);
-        this.showToast('Backup downloaded to your device.');
+        this.showToast(this.t('toastBackupDownloaded'));
     },
 
     downloadCalendar() {
         const ics = buildCalendarIcs({
             year: this.state.year,
-            title: this.state.title,
+            title: this.displayTitle(),
             events: this.activeEvents,
-            holidays: this.state.holidays,
+            holidays: this.state.holidays.map((h) => ({ ...h, title: this.holidayTitle(h.title) })),
         });
         const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -519,7 +824,7 @@ Alpine.data('plannerApp', (config = {}) => ({
         anchor.download = `yearly-planner-${this.state.year}.ics`;
         anchor.click();
         URL.revokeObjectURL(url);
-        this.showToast('Calendar file downloaded. Import the .ics file into your calendar app.');
+        this.showToast(this.t('toastCalendarDownloaded'));
     },
 
     restoreBackup(event) {
@@ -527,7 +832,7 @@ Alpine.data('plannerApp', (config = {}) => ({
         event.target.value = '';
         if (!file) return;
         if (file.size > MAX_BACKUP_BYTES) {
-            this.showToast('That backup file is too large to restore safely.');
+            this.showToast(this.t('toastBackupTooLarge'));
             return;
         }
         const reader = new FileReader();
@@ -536,13 +841,14 @@ Alpine.data('plannerApp', (config = {}) => ({
                 const incoming = JSON.parse(reader.result);
                 this.state = normalizeBackup(incoming, this.state);
                 this.applyTheme();
+                this.applyLanguage();
                 if (this.state.holidayPreset) this.loadHolidays();
-                this.showToast('Backup restored locally.');
+                this.showToast(this.t('toastBackupRestored'));
             } catch (error) {
-                this.showToast(error.message || 'That backup file could not be restored.');
+                this.showToast(error.message || this.t('toastBackupError'));
             }
         };
-        reader.onerror = () => this.showToast('That backup file could not be read.');
+        reader.onerror = () => this.showToast(this.t('toastBackupReadError'));
         reader.readAsText(file);
     },
 
@@ -567,10 +873,11 @@ Alpine.data('plannerApp', (config = {}) => ({
             });
         }
         while (cells.length % 7) cells.push(null);
+        const lang = this.state.language === 'my' ? 'my' : 'en';
         return {
             index: month,
-            name: first.toLocaleString('en', { month: 'long' }),
-            shortName: first.toLocaleString('en', { month: 'short' }),
+            name: TRANSLATIONS[lang].months[month],
+            shortName: TRANSLATIONS[lang].monthsShort[month],
             days: cells,
             weekNumbers: this.weekNumbers(cells),
         };
@@ -599,11 +906,18 @@ Alpine.data('plannerApp', (config = {}) => ({
         if (!dateStr) return '';
         const date = new Date(`${dateStr}T12:00:00`);
         if (Number.isNaN(date.getTime())) return dateStr;
+        if (this.state.language === 'my') {
+            const monthName = TRANSLATIONS.my.months[date.getMonth()];
+            const weekdayIdx = (date.getDay() + 6) % 7;
+            const weekdayName = TRANSLATIONS.my.weekdaysMonday[weekdayIdx];
+            return `${date.getFullYear()} ${monthName} ${date.getDate()} (${weekdayName})`;
+        }
         return date.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
     },
 
     weekdays() {
-        return this.state.weekStart === 'monday' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+        const lang = this.state.language === 'my' ? 'my' : 'en';
+        return this.state.weekStart === 'monday' ? TRANSLATIONS[lang].weekdaysMonday : TRANSLATIONS[lang].weekdaysSunday;
     },
 
     isWeekendCol(colIndex) {
@@ -779,7 +1093,7 @@ Alpine.data('plannerApp', (config = {}) => ({
         const without = this.activeEvents.filter((item) => item.id !== event.id);
         this.state.events = this.groupEvents([...without, event]);
         await this.closeEventDialog();
-        this.showToast(isUpdate ? 'Entry updated.' : 'Entry added to your year.');
+        this.showToast(isUpdate ? this.t('toastEntryUpdated') : this.t('toastEntryAdded'));
     },
 
     deleteEvent(event) {
@@ -787,17 +1101,17 @@ Alpine.data('plannerApp', (config = {}) => ({
         if (this.eventDraft.id === event.id) {
             this.resetDraft(this.selectedDayDate || event.date);
         }
-        this.showToast('Entry removed locally.');
+        this.showToast(this.t('toastEntryRemoved'));
     },
 
     addCategory() {
-        if (this.state.categories.length >= 20) return this.showToast('You can have up to 20 categories.');
+        if (this.state.categories.length >= 20) return this.showToast(this.t('toastCategoryMax'));
         const nextColor = this.presetColors[this.state.categories.length % this.presetColors.length];
-        this.state.categories.push({ id: this.uid(), name: 'New category', color: nextColor });
+        this.state.categories.push({ id: this.uid(), name: this.state.language === 'my' ? 'အမျိုးအစားအသစ်' : 'New category', color: nextColor });
     },
 
     deleteCategory(category) {
-        if (this.state.categories.length <= 1) return this.showToast('Keep at least one category.');
+        if (this.state.categories.length <= 1) return this.showToast(this.t('toastCategoryMin'));
         if (this.activeCategoryFilter === category.id) this.activeCategoryFilter = '';
         this.state.categories = this.state.categories.filter((item) => item.id !== category.id);
         this.state.events = this.groupEvents(this.activeEvents.map((event) => (
@@ -833,6 +1147,7 @@ Alpine.data('plannerApp', (config = {}) => ({
         const cached = this.holidayCache?.[`${presetCode}:${year}`];
         if (cached) {
             this.state.holidays = normalizeHolidays(cached.items, year);
+            this.presetLoading = false;
             return;
         }
 
@@ -844,16 +1159,19 @@ Alpine.data('plannerApp', (config = {}) => ({
                 headers: { Accept: 'application/json' },
                 signal: controller.signal,
             });
-            if (!response.ok) throw new Error('Preset unavailable.');
+            if (!response.ok) throw new Error(this.t('toastPresetUnavailable'));
             const preset = await response.json();
             if (requestSequence !== this.holidayRequestSequence || presetCode !== this.state.holidayPreset || year !== Number(this.state.year)) return;
             this.holidayCache[`${presetCode}:${year}`] = preset;
             this.state.holidays = normalizeHolidays(preset.items, year);
-            this.showToast(`${preset.name} added as a read-only overlay.`);
+            const displayPresetName = this.state.language === 'my' && PRESET_MY_TRANSLATIONS[preset.code]
+                ? PRESET_MY_TRANSLATIONS[preset.code].name
+                : preset.name;
+            this.showToast(this.t('toastHolidayAdded', { name: displayPresetName }));
         } catch (error) {
             if (error.name !== 'AbortError' && requestSequence === this.holidayRequestSequence) {
                 this.state.holidays = [];
-                this.showToast(error.message || 'Could not load holidays.');
+                this.showToast(error.message || this.t('toastHolidaysFailed'));
             }
         } finally {
             if (requestSequence === this.holidayRequestSequence) {
@@ -870,20 +1188,25 @@ Alpine.data('plannerApp', (config = {}) => ({
         const formData = new FormData();
         const normalized = {
             ...payload,
+            language: payload.language === 'my' ? 'my' : 'en',
             paper_size: payload.paperSize,
             week_start: payload.weekStart,
             holiday_preset: payload.holiday_preset || payload.holidayPreset || '',
+            monthly_notes: payload.monthlyNotes,
+            quarterly_notes: payload.quarterlyNotes,
             events: payload.events,
             layout: payload.layout,
         };
         delete normalized.paperSize;
         delete normalized.weekStart;
         delete normalized.holidayPreset;
+        delete normalized.monthlyNotes;
+        delete normalized.quarterlyNotes;
         Object.entries(normalized).forEach(([key, value]) => formData.append(key, typeof value === 'object' ? JSON.stringify(value) : value));
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
         try {
             const response = await fetch('/export/pdf', { method: 'POST', headers: { Accept: 'application/pdf', ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}) }, body: formData });
-            if (!response.ok) throw new Error('PDF generation failed. Check the planner fields and try again.');
+            if (!response.ok) throw new Error(this.t('toastPdfFailed'));
             const blob = await response.blob();
             const url = URL.createObjectURL(blob);
             const anchor = document.createElement('a');
@@ -891,7 +1214,7 @@ Alpine.data('plannerApp', (config = {}) => ({
             anchor.download = `yearly-planner-${this.state.year}.pdf`;
             anchor.click();
             URL.revokeObjectURL(url);
-            this.showToast('PDF generated without saving planner content.');
+            this.showToast(this.t('toastPdfGenerated'));
         } catch (error) {
             this.showToast(error.message);
         } finally {

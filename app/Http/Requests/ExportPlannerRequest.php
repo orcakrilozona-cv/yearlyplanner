@@ -41,6 +41,7 @@ class ExportPlannerRequest extends FormRequest
 
         return [
             'year' => ['required', 'integer', 'between:1900,2200'],
+            'language' => ['nullable', Rule::in(['en', 'my'])],
             'week_start' => ['required', Rule::in(['monday', 'sunday'])],
             'title' => ['nullable', 'string', 'max:120'],
             'subtitle' => ['nullable', 'string', 'max:180'],
@@ -49,6 +50,15 @@ class ExportPlannerRequest extends FormRequest
             'vision' => ['nullable', 'string', 'max:1200'],
             'notes' => ['nullable', 'string', 'max:4000'],
             'milestones' => ['nullable', 'string', 'max:4000'],
+            'monthly_notes' => ['nullable', 'array', 'max:12'],
+            'monthly_notes.*' => ['array:focus,goals,notes'],
+            'monthly_notes.*.focus' => ['nullable', 'string', 'max:240'],
+            'monthly_notes.*.goals' => ['nullable', 'string', 'max:1200'],
+            'monthly_notes.*.notes' => ['nullable', 'string', 'max:2000'],
+            'quarterly_notes' => ['nullable', 'array', 'max:4'],
+            'quarterly_notes.*' => ['array:focus,notes'],
+            'quarterly_notes.*.focus' => ['nullable', 'string', 'max:240'],
+            'quarterly_notes.*.notes' => ['nullable', 'string', 'max:1200'],
             'theme' => [
                 'required',
                 'string',
@@ -108,7 +118,7 @@ class ExportPlannerRequest extends FormRequest
         }
 
         $decoded = [];
-        foreach (['theme_variables', 'categories', 'events', 'holidays'] as $field) {
+        foreach (['theme_variables', 'categories', 'events', 'holidays', 'monthly_notes', 'quarterly_notes'] as $field) {
             $value = $this->input($field);
             if (is_string($value)) {
                 try {
@@ -132,9 +142,9 @@ class ExportPlannerRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             $allowedKeys = [
-                '_token', 'year', 'week_start', 'title', 'subtitle', 'owner', 'description', 'vision', 'notes',
-                'milestones', 'theme', 'theme_variables', 'layout', 'paper_size', 'orientation', 'holiday_preset',
-                'categories', 'events', 'holidays',
+                '_token', 'year', 'language', 'week_start', 'title', 'subtitle', 'owner', 'description', 'vision', 'notes',
+                'milestones', 'monthly_notes', 'quarterly_notes', 'theme', 'theme_variables', 'layout', 'paper_size',
+                'orientation', 'holiday_preset', 'categories', 'events', 'holidays',
             ];
             $unknownKeys = array_diff(array_keys($this->all()), $allowedKeys);
 
