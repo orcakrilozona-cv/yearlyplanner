@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\HolidayPreset;
 use App\Models\PlannerTheme;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class PlannerTest extends TestCase
@@ -64,6 +65,21 @@ class PlannerTest extends TestCase
         $this->assertStringNotContainsString('Local backup &amp; reset', $styleSection);
         $this->assertStringNotContainsString('downloadBackup', $styleSection);
         $this->assertStringNotContainsString('requestClearAll', $styleSection);
+    }
+
+    public function test_planner_page_ignores_legacy_serialized_theme_cache_entries(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        Cache::put('planner:themes:v2', PlannerTheme::query()->active()->get(), now()->addHour());
+
+        $response = $this->get('/');
+
+        $response->assertOk()->assertSee('Executive Minimalist');
+        $cachedThemes = Cache::get('planner:themes:v3');
+
+        $this->assertIsArray($cachedThemes);
+        $this->assertIsArray($cachedThemes[0] ?? null);
+        $this->assertSame('executive-minimalist', $cachedThemes[0]['slug'] ?? null);
     }
 
     public function test_holiday_presets_are_read_only_json(): void
