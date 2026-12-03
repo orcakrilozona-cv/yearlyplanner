@@ -153,15 +153,11 @@ function wireStudioMenu(trigger, popover) {
         }
     };
 
-    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    if (!supportsPopover) {
         trigger.addEventListener('click', () => {
-            if (supportsPopover) {
-                popover.togglePopover({ source: trigger });
-            } else {
-                const nextOpen = !isOpen();
-                popover.toggleAttribute('data-fallback-open', nextOpen);
-                syncOpenState(nextOpen);
-            }
+            const nextOpen = !isOpen();
+            popover.toggleAttribute('data-fallback-open', nextOpen);
+            syncOpenState(nextOpen);
         });
     }
 

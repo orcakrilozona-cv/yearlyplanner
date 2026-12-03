@@ -495,7 +495,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     padding: 0;
     flex-shrink: 0;
 }
-.cog-menu-btn svg { transition: transform .2s ease; }
+.cog-menu-btn svg { transition: transform .2s ease; pointer-events: none; }
 .cog-menu-btn[aria-expanded="true"] {
     background: var(--paper);
     border-color: var(--accent);
@@ -583,6 +583,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     background: var(--accent-soft);
     outline-offset: -2px;
 }
+.studio-menu-item > * { pointer-events: none; }
 .studio-menu-item svg { flex-shrink: 0; color: var(--accent); }
 .menu-item-count { margin-inline-start: auto; }
 .studio-menu-sep {
