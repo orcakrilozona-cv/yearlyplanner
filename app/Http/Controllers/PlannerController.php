@@ -21,11 +21,18 @@ final class PlannerController extends Controller
 
     public function index(): View
     {
-        return view('planner.index', [
-            'themes' => Cache::remember('planner:themes:v2', now()->addHour(), static fn () => PlannerTheme::query()->active()->orderBy('id')->get([
+        $themes = Cache::get('planner:themes:v2');
+        if (! $themes || $themes->isEmpty()) {
+            $themes = PlannerTheme::query()->active()->orderBy('id')->get([
                 'slug', 'name', 'description', 'preview_badge_color', 'css_variables',
-            ])
-            ),
+            ]);
+            if ($themes->isNotEmpty()) {
+                Cache::put('planner:themes:v2', $themes, now()->addHour());
+            }
+        }
+
+        return view('planner.index', [
+            'themes' => $themes,
             'holidayPresets' => $this->holidayPresetService->catalog(),
         ]);
     }

@@ -20,6 +20,22 @@
     }"
     class="planner-shell"
 >
+    <!-- Ambient Desk Winter Snowfall (Christmas theme only) -->
+    <div class="christmas-ambient-snow" x-show="isChristmas" aria-hidden="true">
+        <span class="ambient-flake">❄</span>
+        <span class="ambient-flake">❅</span>
+        <span class="ambient-flake">✦</span>
+        <span class="ambient-flake">❆</span>
+        <span class="ambient-flake">❄</span>
+        <span class="ambient-flake">❅</span>
+        <span class="ambient-flake">✦</span>
+        <span class="ambient-flake">❄</span>
+        <span class="ambient-flake">❆</span>
+        <span class="ambient-flake">❅</span>
+        <span class="ambient-flake">✦</span>
+        <span class="ambient-flake">❄</span>
+    </div>
+
     <header class="topbar">
         <div class="topbar-left">
             <a href="{{ route('planner.index') }}" class="brand-mark" :aria-label="t('brandTitle')" :title="t('browserLocal')">
@@ -222,27 +238,64 @@
                         <path d="M116 118h64" stroke="#203b5e" stroke-width="1.2" opacity=".55"/>
                     </svg>
 
-                    <!-- Christmas: Evergreen Garland, Holly, Ornament & Polar Star -->
-                    <svg x-show="isChristmas" class="hero-theme-art ornament-christmas" width="236" height="144" viewBox="0 0 236 144" fill="none">
-                        <path d="M220 18C184 24 144 44 114 78" stroke="#2d5a3f" stroke-width="2.6" stroke-linecap="round"/>
-                        <path d="M204 22c-10 12-8 24-3 32 10-7 17-19 3-32Z" fill="#2d5a3f" opacity=".82"/>
-                        <path d="M174 34c-12 10-12 22-7 30 10-5 19-17 7-30Z" fill="#3a7250" opacity=".82"/>
-                        <path d="M144 52c-12 8-14 20-9 28 10-4 18-15 9-28Z" fill="#2d5a3f" opacity=".82"/>
-                        <circle cx="178" cy="40" r="4.6" fill="#b4232c"/>
-                        <circle cx="167" cy="46" r="3.9" fill="#d93843"/>
-                        <circle cx="180" cy="50" r="3.8" fill="#9c1b23"/>
-                        <line x1="88" y1="10" x2="88" y2="34" stroke="#d4a038" stroke-width="1.3"/>
-                        <circle cx="88" cy="48" r="14" stroke="#d4a038" stroke-width="1.6" fill="#b4232c" fill-opacity=".2"/>
-                        <path d="M88 38v20M78 48h20" stroke="#d4a038" stroke-width="1.1"/>
-                        <path d="M46 28l4 8.5 9.5 1.2-7 6.6 1.8 9.4-8.3-4.7-8.3 4.7 1.8-9.4-7-6.6 9.5-1.2L46 28Z" fill="#d4a038"/>
-                        <circle cx="26" cy="64" r="2.2" fill="#d4a038" opacity=".7"/>
-                        <circle cx="122" cy="22" r="2" fill="#d4a038" opacity=".7"/>
+                    <!-- Christmas: Grand Holiday Crest — Evergreen Pine, Holly Cluster, Hanging Baubles, Bells & Polar Stars -->
+                    <svg x-show="isChristmas" class="hero-theme-art ornament-christmas" width="290" height="156" viewBox="0 0 290 156" fill="none">
+                        <!-- Candlelight Halo -->
+                        <circle cx="206" cy="64" r="54" fill="url(#xmas-halo)" opacity=".45"/>
+                        <defs>
+                            <radialGradient id="xmas-halo" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#d4a038" stop-opacity=".55"/>
+                                <stop offset="100%" stop-color="#d4a038" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- Main Evergreen Bough & Pine Needles -->
+                        <path d="M278 14C236 22 188 46 146 86" stroke="#1d4d35" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M258 20c-12 13-10 27-4 36 12-8 20-22 4-36Z" fill="#23533a" opacity=".88"/>
+                        <path d="M228 32c-14 11-14 25-8 34 12-6 22-20 8-34Z" fill="#2d6648" opacity=".88"/>
+                        <path d="M196 50c-14 9-16 23-10 31 11-5 21-18 10-31Z" fill="#23533a" opacity=".88"/>
+                        <path d="M168 70c-12 8-14 20-9 26 9-4 17-14 9-26Z" fill="#2d6648" opacity=".84"/>
+                        <path d="M242 22c6-12 18-17 28-14-3 12-15 18-28 14Z" fill="#2d6648" opacity=".82"/>
+                        <path d="M208 38c6-12 18-17 27-14-3 12-14 18-27 14Z" fill="#23533a" opacity=".82"/>
+                        <!-- Ruby Holly Berry Clusters -->
+                        <circle cx="218" cy="44" r="5" fill="#b4232c"/>
+                        <circle cx="206" cy="50" r="4.2" fill="#d93843"/>
+                        <circle cx="220" cy="55" r="4.1" fill="#9c1b23"/>
+                        <circle cx="215" cy="42" r="1.4" fill="#fffaf3" opacity=".75"/>
+                        <circle cx="176" cy="70" r="3.8" fill="#b4232c"/>
+                        <circle cx="168" cy="76" r="3.2" fill="#d93843"/>
+                        <!-- Hanging Crimson Filigree Bauble -->
+                        <line x1="126" y1="8" x2="126" y2="44" stroke="#d4a038" stroke-width="1.3"/>
+                        <rect x="122" y="42" width="8" height="4" rx="1" fill="#d4a038"/>
+                        <circle cx="126" cy="63" r="17" stroke="#d4a038" stroke-width="1.6" fill="#b4232c" fill-opacity=".26"/>
+                        <path d="M111 63c6-5 24-5 30 0M113 55c5 4 21 4 26 0M113 71c5-4 21-4 26 0" stroke="#d4a038" stroke-width="1" opacity=".85"/>
+                        <path d="M119 52c-2 4-2 9 0 13" stroke="#fffaf3" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+                        <!-- Hanging Gold Bell Ornaments -->
+                        <line x1="80" y1="6" x2="80" y2="30" stroke="#d4a038" stroke-width="1.2"/>
+                        <circle cx="80" cy="43" r="12" stroke="#d4a038" stroke-width="1.4" fill="#d4a038" fill-opacity=".22"/>
+                        <path d="M74 37l12 12M86 37L74 49" stroke="#d4a038" stroke-width="1"/>
+                        <!-- Ribbon Bow & Bethlehem Star -->
+                        <path d="M244 26c-8-10-20-8-18 2 6 2 13 0 18-2Zm0 0c10-8 20-2 15 6-5 1-11-2-15-6Z" fill="#b4232c" opacity=".85"/>
+                        <path d="M44 26l4.4 9.5 10.6 1.4-7.8 7.4 2 10.6-9.2-5.3-9.2 5.3 2-10.6-7.8-7.4 10.6-1.4L44 26Z" fill="#d4a038"/>
+                        <path d="M262 72l2.5 5.4 6 .8-4.4 4.2 1.1 6-5.2-3-5.2 3 1.1-6-4.4-4.2 6-.8 2.5-5.4Z" fill="#d4a038" opacity=".85"/>
+                        <circle cx="22" cy="70" r="2.4" fill="#d4a038" opacity=".75"/>
+                        <circle cx="152" cy="24" r="2.2" fill="#d4a038" opacity=".8"/>
+                        <circle cx="102" cy="86" r="1.9" fill="#b4232c" opacity=".6"/>
                     </svg>
                 </div>
 
                 <div class="studio-hero-main">
                     <div class="canvas-kicker-row">
                         <p class="canvas-kicker" x-text="t('kickerYear', { year: yearLabel })"></p>
+                        <button
+                            type="button"
+                            class="christmas-countdown-pill"
+                            x-show="isChristmas"
+                            @click="jumpToChristmas()"
+                            :title="t('jumpToChristmasHint')"
+                        >
+                            <span class="xmas-pill-star" aria-hidden="true">★</span>
+                            <span x-text="christmasCountdownText"></span>
+                        </button>
                         <div class="year-progress" x-show="yearStats.isCurrentYear" :title="t('dayProgress', { day: yearStats.dayOfYear, total: yearStats.totalDays, percent: yearStats.percent })">
                             <div class="year-progress-bar">
                                 <div class="year-progress-fill" :style="`width: ${yearStats.percent}%`"></div>
@@ -305,10 +358,11 @@
                                     type="button"
                                     class="quick-theme-dot"
                                     :class="{ active: state.theme === theme.slug }"
+                                    :aria-pressed="state.theme === theme.slug"
                                     :style="`--swatch-header: ${theme.css_variables.header}; --swatch-accent: ${theme.preview_badge_color}`"
                                     :title="themeName(theme)"
                                     :aria-label="themeName(theme)"
-                                    @click="state.theme = theme.slug"
+                                    @click="setTheme(theme.slug)"
                                 >
                                     <span x-show="theme.slug === 'christmas'" class="xmas-dot-icon" aria-hidden="true">❄</span>
                                 </button>
@@ -340,20 +394,59 @@
                     <span class="canvas-corner corner-br"></span>
                 </div>
 
-                <!-- Festive Fairy Lights (Christmas theme only) -->
+                <!-- Victorian Gold & Holly Filigree Corners (Christmas theme) -->
+                <div class="christmas-corner-filigrees" x-show="isChristmas" aria-hidden="true">
+                    <svg class="filigree filigree-tl" width="44" height="44" viewBox="0 0 44 44" fill="none">
+                        <path d="M2 2h28M2 2v28M6 6h16M6 6v16" stroke="#d4a038" stroke-width="1.2"/>
+                        <path d="M6 18c6-5 12-10 14-14-4 7-9 12-14 14Z" fill="#2d5a3f" opacity=".82"/>
+                        <circle cx="10" cy="10" r="2.2" fill="#b4232c"/>
+                        <circle cx="14" cy="8" r="1.8" fill="#d93843"/>
+                    </svg>
+                    <svg class="filigree filigree-tr" width="44" height="44" viewBox="0 0 44 44" fill="none">
+                        <path d="M42 2H14M42 2v28M38 6H22M38 6v16" stroke="#d4a038" stroke-width="1.2"/>
+                        <path d="M38 18c-6-5-12-10-14-14 4 7 9 12 14 14Z" fill="#2d5a3f" opacity=".82"/>
+                        <circle cx="34" cy="10" r="2.2" fill="#b4232c"/>
+                        <circle cx="30" cy="8" r="1.8" fill="#d93843"/>
+                    </svg>
+                    <svg class="filigree filigree-bl" width="44" height="44" viewBox="0 0 44 44" fill="none">
+                        <path d="M2 42h28M2 42V14M6 38h16M6 38V22" stroke="#d4a038" stroke-width="1.2"/>
+                        <path d="M6 26c6 5 12 10 14 14-4-7-9-12-14-14Z" fill="#2d5a3f" opacity=".82"/>
+                        <circle cx="10" cy="34" r="2.2" fill="#b4232c"/>
+                    </svg>
+                    <svg class="filigree filigree-br" width="44" height="44" viewBox="0 0 44 44" fill="none">
+                        <path d="M42 42H14M42 42V14M38 38H22M38 38V22" stroke="#d4a038" stroke-width="1.2"/>
+                        <path d="M38 26c-6 5-12 10-14 14 4-7 9-12 14-14Z" fill="#2d5a3f" opacity=".82"/>
+                        <circle cx="34" cy="34" r="2.2" fill="#b4232c"/>
+                    </svg>
+                </div>
+
+                <!-- Scalloped Evergreen Garland Arch + Glowing Fairy Lights (Christmas theme only) -->
+                <svg class="christmas-garland" x-show="isChristmas" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 4 Q150 26 300 5 Q450 26 600 5 Q750 26 900 5 Q1050 26 1200 4" fill="none" stroke="#1f4c34" stroke-width="4.2" stroke-linecap="round"/>
+                    <path d="M0 4 Q150 26 300 5 Q450 26 600 5 Q750 26 900 5 Q1050 26 1200 4" fill="none" stroke="#3a7250" stroke-width="2" stroke-dasharray="6 4"/>
+                    <circle cx="300" cy="6" r="3.4" fill="#b4232c"/><circle cx="294" cy="8" r="2.6" fill="#d4a038"/><circle cx="306" cy="8" r="2.6" fill="#d4a038"/>
+                    <circle cx="600" cy="6" r="3.8" fill="#d4a038"/><circle cx="594" cy="8" r="2.8" fill="#b4232c"/><circle cx="606" cy="8" r="2.8" fill="#b4232c"/>
+                    <circle cx="900" cy="6" r="3.4" fill="#b4232c"/><circle cx="894" cy="8" r="2.6" fill="#d4a038"/><circle cx="906" cy="8" r="2.6" fill="#d4a038"/>
+                </svg>
                 <div class="christmas-lights" x-show="isChristmas" aria-hidden="true">
                     <span class="light-bulb bulb-red"></span>
                     <span class="light-bulb bulb-gold"></span>
                     <span class="light-bulb bulb-pine"></span>
+                    <span class="light-bulb bulb-pearl"></span>
+                    <span class="light-bulb bulb-red"></span>
+                    <span class="light-bulb bulb-gold"></span>
+                    <span class="light-bulb bulb-pine"></span>
                     <span class="light-bulb bulb-gold"></span>
                     <span class="light-bulb bulb-red"></span>
+                    <span class="light-bulb bulb-pearl"></span>
                     <span class="light-bulb bulb-pine"></span>
                     <span class="light-bulb bulb-gold"></span>
                     <span class="light-bulb bulb-red"></span>
                     <span class="light-bulb bulb-pine"></span>
                     <span class="light-bulb bulb-gold"></span>
                     <span class="light-bulb bulb-red"></span>
-                    <span class="light-bulb bulb-pine"></span>
+                    <span class="light-bulb bulb-pearl"></span>
+                    <span class="light-bulb bulb-gold"></span>
                 </div>
 
                 <!-- Christmas Snowfall Layer (pure CSS, disabled under prefers-reduced-motion) -->
@@ -368,6 +461,12 @@
                     <span class="snowflake">❅</span>
                     <span class="snowflake">✦</span>
                     <span class="snowflake">❄</span>
+                    <span class="snowflake">❅</span>
+                    <span class="snowflake">✦</span>
+                    <span class="snowflake">❆</span>
+                    <span class="snowflake">❄</span>
+                    <span class="snowflake">❅</span>
+                    <span class="snowflake">✦</span>
                 </div>
 
                 <!-- Unified Category Filter Strip & View Sub-Navigation -->
@@ -723,7 +822,7 @@
                 <label class="control-label" x-text="t('visualTheme')">Visual theme</label>
                 <div class="theme-list theme-list-grid">
                     <template x-for="theme in themes" :key="theme.slug">
-                        <button type="button" class="theme-option" :class="{ active: state.theme === theme.slug }" @click="state.theme = theme.slug">
+                        <button type="button" class="theme-option" :class="{ active: state.theme === theme.slug }" :aria-pressed="state.theme === theme.slug" @click="setTheme(theme.slug)">
                             <span class="theme-swatch" :style="`--swatch-bg: ${theme.css_variables.paper}; --swatch-canvas: ${theme.css_variables.canvas}; --swatch-head: ${theme.css_variables.header}; --swatch-accent: ${theme.preview_badge_color}; --swatch-grid: ${theme.css_variables.grid}`">
                                 <span class="theme-swatch-bar"></span>
                                 <span class="theme-swatch-aa" :style="`color: ${theme.css_variables.ink}; font-family: ${theme.css_variables.displayFont}`">Aa</span>

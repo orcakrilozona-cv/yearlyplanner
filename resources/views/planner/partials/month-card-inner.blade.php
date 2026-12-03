@@ -14,7 +14,9 @@
                 'is-weekend': item && item.isWeekend,
                 today: item && isToday(item.date),
                 'today-pulse': item && isToday(item.date) && todayPulse,
+                'is-christmas-eve': isChristmas && item && isChristmasEve(item.date),
                 'is-christmas-day': isChristmas && item && isChristmasDay(item.date),
+                'is-new-years-eve': isChristmas && item && isNewYearsEve(item.date),
                 'has-entries': item && (dayAllEvents(item.date).length + dayHolidays(item.date).length) > 0
             }"
             :style="cellStyle(item)"
@@ -36,6 +38,8 @@
                         </button>
                         <span class="day-meta-right">
                             <span class="xmas-star" x-show="isChristmas && isChristmasDay(item.date)" aria-hidden="true">★</span>
+                            <span class="xmas-eve-spark" x-show="isChristmas && isChristmasEve(item.date)" aria-hidden="true">✦</span>
+                            <span class="nye-spark" x-show="isChristmas && isNewYearsEve(item.date)" aria-hidden="true">✧</span>
                             <span class="week-number" x-show="month.weekNumbers[index]" x-text="`W${month.weekNumbers[index]}`"></span>
                             <span class="day-add-hint" aria-hidden="true">+</span>
                         </span>

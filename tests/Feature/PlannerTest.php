@@ -30,9 +30,14 @@ class PlannerTest extends TestCase
         $response->assertSee('class="hero-backdrop-decor"', false);
         $response->assertSee('class="canvas-corners"', false);
         $response->assertSee('class="christmas-lights"', false);
+        $response->assertSee('class="christmas-ambient-snow"', false);
+        $response->assertSee('class="christmas-garland"', false);
+        $response->assertSee('class="christmas-corner-filigrees"', false);
+        $response->assertSee('class="christmas-countdown-pill"', false);
         $response->assertSee('class="season-emblem"', false);
         $response->assertSee('class="notes-flourish"', false);
         $response->assertSee('class="canvas-control-strip"', false);
+        $response->assertSee('setTheme(theme.slug)', false);
         $response->assertSee('id="studio-menu-trigger"', false);
         $response->assertSee('id="studio-menu"', false);
         $response->assertSee("openMenuDialog('plan-dialog', '#year')", false);

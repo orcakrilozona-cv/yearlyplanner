@@ -23,6 +23,7 @@
             <h3 x-text="month.name"></h3>
         </div>
         <div class="month-card-badges">
+            <span class="december-star-badge" x-show="isChristmas && month.index === 11" aria-hidden="true">★</span>
             <span class="month-now-pill" x-show="isCurrentMonth(month.index)" x-text="t('nowPill')">Now</span>
             <button
                 type="button"

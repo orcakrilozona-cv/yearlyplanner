@@ -304,6 +304,9 @@ Alpine.data('plannerApp', (config = {}) => ({
 
     init() {
         this.restoreLocal();
+        if (!this.themes.some((theme) => theme.slug === this.state.theme) && this.themes[0]?.slug) {
+            this.state.theme = this.themes[0].slug;
+        }
         if (!this.holidayPresets.some((preset) => preset.code === this.state.holidayPreset)) {
             this.state.holidayPreset = '';
             this.state.holidays = [];
@@ -503,13 +506,32 @@ Alpine.data('plannerApp', (config = {}) => ({
         }
     },
 
+    setTheme(slug) {
+        const match = this.themes.find((theme) => theme.slug === slug);
+        if (!match) return;
+        this.state.theme = match.slug;
+        this.applyTheme();
+        this.schedulePersist();
+    },
+
     applyTheme() {
+        const activeTheme = this.currentTheme;
+        if (activeTheme?.slug && this.state.theme !== activeTheme.slug) {
+            this.state.theme = activeTheme.slug;
+        }
         const variables = this.themeVariables;
-        Object.entries(variables).forEach(([key, value]) => {
-            const cssKey = key === 'displayFont' ? '--display-font' : `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
-            document.documentElement.style.setProperty(cssKey, value);
-        });
-        document.documentElement.style.colorScheme = this.isDarkTheme ? 'dark' : 'light';
+        const dark = this.isDarkTheme;
+        const applyTargetVars = (target) => {
+            if (!target) return;
+            Object.entries(variables).forEach(([key, value]) => {
+                const cssKey = key === 'displayFont' ? '--display-font' : `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+                target.style.setProperty(cssKey, value);
+            });
+            target.setAttribute('data-theme', this.state.theme);
+            target.style.colorScheme = dark ? 'dark' : 'light';
+        };
+        applyTargetVars(document.documentElement);
+        applyTargetVars(this.$el);
     },
 
     applyLanguage() {
@@ -937,6 +959,41 @@ Alpine.data('plannerApp', (config = {}) => ({
 
     isChristmasDay(date) {
         return Boolean(date && date.endsWith('-12-25'));
+    },
+
+    isChristmasEve(date) {
+        return Boolean(date && date.endsWith('-12-24'));
+    },
+
+    isNewYearsEve(date) {
+        return Boolean(date && date.endsWith('-12-31'));
+    },
+
+    get christmasCountdownText() {
+        const now = new Date();
+        const year = Number(this.state.year);
+        if (year !== now.getFullYear()) {
+            return this.t('christmasBadgeDefault');
+        }
+        const todayUtc = Date.UTC(year, now.getMonth(), now.getDate());
+        const xmasUtc = Date.UTC(year, 11, 25);
+        const diffDays = Math.round((xmasUtc - todayUtc) / 86400000);
+        if (diffDays === 0) return this.t('christmasDayToday');
+        if (diffDays === 1) return this.t('christmasCountdownOne');
+        if (diffDays > 1) return this.t('christmasCountdownDays', { days: diffDays });
+        return this.t('christmasBadgeDefault');
+    },
+
+    jumpToChristmas() {
+        if (this.state.layout === 'quarterly') {
+            this.focusedQuarter = 'Q4';
+        } else if (this.state.layout === 'monthly') {
+            this.focusedMonth = '11';
+        }
+        this.$nextTick(() => {
+            const el = document.getElementById('month-card-11') || document.getElementById('detail-month-11');
+            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
     },
 
     monthSeason(monthIndex) {
