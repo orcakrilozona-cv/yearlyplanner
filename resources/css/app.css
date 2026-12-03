@@ -108,7 +108,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     color-scheme: dark;
 }
 
-/* Topbar */
+.site-footer {
+    display: flex;
+    justify-content: center;
+    gap: .9rem;
+    padding: 1.25rem 1rem 2rem;
+    color: var(--muted);
+    font-size: .72rem;
+    text-align: center;
+}
+.site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+}
+.site-footer a:hover { text-decoration: underline; }
+
 .topbar {
     position: sticky;
     top: 0;
@@ -149,6 +163,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     display: inline-flex;
     align-items: center;
     gap: .68rem;
+    min-width: 0;
     color: inherit;
     text-decoration: none;
     letter-spacing: -.025em;
@@ -156,6 +171,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .brand-mark-icon {
     display: grid;
     place-items: center;
+    flex-shrink: 0;
     width: 34px;
     height: 34px;
     border: 1px solid color-mix(in srgb, var(--accent) 65%, white);
@@ -164,8 +180,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
 }
+.brand-text { min-width: 0; }
 .brand-text strong {
     display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: .98rem;
     font-weight: 650;
     line-height: 1.15;
@@ -371,6 +391,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .button-full { width: 100%; }
 .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.backup-actions-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .45rem;
+    margin-bottom: .65rem;
+}
 
 .spinner {
     width: 13px;
@@ -1855,8 +1881,9 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
     border-radius: 99px;
     background: var(--event-color);
 }
-.event-list-copy strong { display: block; font-size: .79rem; font-weight: 650; }
-.event-list-copy small { display: block; margin-top: 1px; color: var(--muted); font-size: .69rem; }
+.event-list-copy { min-width: 0; }
+.event-list-copy strong { display: block; font-size: .79rem; font-weight: 650; overflow-wrap: anywhere; }
+.event-list-copy small { display: block; margin-top: 1px; color: var(--muted); font-size: .69rem; overflow-wrap: anywhere; }
 .mini-pill {
     padding: 3px 9px;
     border: 1px solid var(--grid);
@@ -1992,12 +2019,12 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
 .toast-message { flex: 1; }
 
 /* Responsive Breakpoints */
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
     .privacy-pill { display: none; }
     .search-input { width: 145px; }
     .search-input:focus { width: 175px; }
 }
-@media (max-width: 1020px) {
+@media (max-width: 1160px) {
     .hide-tablet { display: none; }
     .topbar-center { display: none; }
     .topbar .search-box { display: none; }
@@ -2013,7 +2040,7 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
     }
     .mobile-modal-row {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: .45rem;
     }
     .mobile-modal-row .button {
@@ -2060,7 +2087,8 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
         background: var(--paper);
     }
     .mobile-search-box .search-clear { color: var(--muted); }
-
+}
+@media (max-width: 1020px) {
     .detail-spread { grid-template-columns: 1fr; }
     .preview-toolbar { flex-direction: column; align-items: flex-start; gap: .7rem; }
     .preview-meta { justify-content: flex-start; }
@@ -2076,6 +2104,10 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
     .theme-list-grid {
         grid-template-columns: 1fr;
     }
+    .sidebar-entry-list {
+        max-height: none;
+        overflow-y: visible;
+    }
 }
 @media (max-width: 640px) {
     .canvas-ornament {
@@ -2084,6 +2116,10 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
         transform-origin: top right;
         top: 6px;
         right: 8px;
+    }
+    .inline-input {
+        width: 100%;
+        margin-left: 0;
     }
     .view-subnav {
         flex-wrap: nowrap;
@@ -2139,6 +2175,9 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
         flex-wrap: wrap;
         gap: .6rem;
     }
+    .modal-actions > .helper-copy {
+        flex-basis: 100%;
+    }
     .toast-region {
         left: 10px;
         right: 10px;
@@ -2154,10 +2193,22 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
         max-width: none;
     }
 }
+@media (max-width: 480px) {
+    .mobile-modal-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .backup-actions-row {
+        grid-template-columns: 1fr;
+    }
+}
 @media (max-width: 420px) {
     .export-label-full { display: none; }
     .export-label-short { display: inline; }
     .mobile-toolbar-strip { padding: 8px 10px; }
+    .mobile-layout-pills button {
+        padding: 0 .35rem;
+        font-size: .72rem;
+    }
     .preview-area { padding: 12px 8px 28px; }
     .canvas-body { padding: 8px; }
     .month-card-header { padding: 8px 9px 7px; }
@@ -2166,6 +2217,92 @@ dialog.planner-dialog[open]:where(:not([data-closing]))::backdrop {
     .day-cell { padding: 2px; min-height: 46px; }
     .day-number { font-size: .62rem; min-width: 16px; height: 16px; }
     .event-chip { font-size: .54rem; padding: 1.5px 3px; }
+}
+
+/* Short viewports (e.g. landscape phones, split screens, compact laptops) */
+@media (max-height: 620px) {
+    dialog.planner-dialog,
+    dialog.planner-dialog--wide {
+        max-height: calc(100dvh - 16px);
+        padding: 14px 16px;
+        border-radius: 14px;
+    }
+    .modal-header {
+        position: sticky;
+        top: -14px;
+        z-index: 3;
+        padding: 10px 0 8px;
+        margin: -14px 0 10px;
+        background: var(--paper);
+        border-bottom: 1px solid color-mix(in srgb, var(--grid) 70%, transparent);
+    }
+    .modal-header h1 { font-size: 1.08rem; }
+    .modal-sections { gap: .65rem; }
+    .modal-card-box { padding: 10px 12px; }
+    .textarea-field { min-height: 54px; }
+    .sidebar-entry-list {
+        max-height: none;
+        overflow-y: visible;
+    }
+    .modal-actions {
+        margin-top: .35rem;
+        padding-top: .7rem;
+    }
+    .detail-page .day-cell { min-height: 60px; }
+}
+@media (max-height: 540px) {
+    .topbar {
+        position: static;
+        min-height: 50px;
+        padding-block: 6px;
+    }
+    .mobile-toolbar-strip {
+        padding: 6px 12px;
+        gap: .35rem;
+    }
+    .preview-area {
+        padding-top: 12px;
+        padding-bottom: 24px;
+    }
+    .canvas-header {
+        padding: 14px 18px;
+        gap: .75rem;
+    }
+    .canvas-title {
+        font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+    }
+    .canvas-ornament {
+        transform: scale(.74);
+        transform-origin: top right;
+    }
+    .storage-conflict {
+        top: 10px;
+    }
+    .toast[popover] {
+        inset: auto 12px 10px auto;
+        padding: .5rem .72rem;
+    }
+}
+
+/* Touch target sizing on coarse pointers */
+@media (pointer: coarse) {
+    .category-row {
+        grid-template-columns: 28px minmax(0, 1fr) 34px 34px;
+    }
+    .category-row input[type=color] {
+        width: 28px;
+        height: 28px;
+    }
+    .category-row .icon-button,
+    .event-list-item .icon-button,
+    .dialog-close {
+        width: 34px;
+        height: 34px;
+    }
+    .mini-pill {
+        min-height: 32px;
+        padding: 4px 11px;
+    }
 }
 
 @media print {

@@ -1,10 +1,19 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
-    "private": true,
+    "name": "yearlyplanner",
+  "version": "1.0.0",
+  "description": "A privacy-first yearly planner with local calendar export.",
+  "author": "Yan Naing Myint <https://www.facebook.com/yannaingcw>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcakrilozona-cv/yearlyplanner"
+  },
+  "license": "MIT",
+  "private": true,
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "test:js": "node --test tests/js/planner-state.test.js",
+        "test:js": "node --test tests/js/planner-state.test.js tests/js/calendar-export.test.js",
         "dev": "vite"
     },
     "devDependencies": {

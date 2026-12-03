@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -23,9 +24,15 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::table('holiday_preset_items')->where('rule_type', '!=', 'fixed')->exists()) {
+            throw new RuntimeException('Cannot roll back holiday rule metadata while non-fixed holiday rules exist.');
+        }
+
         Schema::table('holiday_preset_items', function (Blueprint $table): void {
             $table->dropIndex('holiday_items_resolution_index');
             $table->dropColumn(['rule_type', 'weekday', 'occurrence', 'offset_days']);
+            $table->unsignedTinyInteger('month')->nullable(false)->change();
+            $table->unsignedTinyInteger('day')->nullable(false)->change();
         });
     }
 };

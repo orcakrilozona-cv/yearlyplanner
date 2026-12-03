@@ -2,6 +2,10 @@
 
 A privacy-first, open-access yearly planner and printable PDF studio built with **Laravel 13**, **Blade**, **Alpine.js**, **Tailwind CSS v4**, **PostgreSQL**, and **Dompdf**.
 
+**Author:** Yan Naing Myint  
+**Facebook:** https://www.facebook.com/yannaingcw  
+**Repository:** https://github.com/orcakrilozona-cv/yearlyplanner
+
 Users plan directly in their browser with zero accounts or server-side user storage, and can export print-ready multi-layout PDFs on demand without persisting personal planner content on the server.
 
 ---
@@ -32,6 +36,7 @@ Users plan directly in their browser with zero accounts or server-side user stor
     - `us` — United States Federal Holidays
     - `global` — International Observances
 - **Client-side JSON backup & restore**: Export and re-import planner state (`yearly-planner-{year}.json`, up to 5 MiB) entirely in the browser using `Blob` and `FileReader`.
+- **Universal calendar export**: Download a local RFC 5545-compatible `.ics` file containing planned events and currently loaded read-only holiday overlays for import into Google Calendar, Apple Calendar, Outlook, and other calendar applications. No calendar export data is sent to the server.
 - **Stateless PDF export**: Generates **A4**, **A3**, or **Letter** PDFs in **landscape** or **portrait** orientation via `barryvdh/laravel-dompdf`.
 - **Keyboard shortcuts**: `/` (focus search), `1` / `2` / `3` (switch Matrix / Quarterly / Monthly layout), `t` (jump to today), `n` (add entry).
 
@@ -62,7 +67,12 @@ Yearly Planner is designed so personal planning content is never stored on the s
 - **Database**: PostgreSQL (intended production store) / SQLite (supported for local dev & PHPUnit tests)
 - **Tooling**: PHPUnit `^12.5`, Node.js built-in test runner (`node --test`), Laravel Pint `^1.27`
 
----
+## Project metadata
+
+- **Author:** Yan Naing Myint
+- **Facebook:** https://www.facebook.com/yannaingcw
+- **Repository:** https://github.com/orcakrilozona-cv/yearlyplanner
+
 
 ## Requirements
 
@@ -183,6 +193,8 @@ php artisan optimize
 | `POST` | `/export/pdf` | `planner.export` | `web`, `throttle:planner-export`, `PreventRequestBodyLogging` | Validates planner payload and streams a stateless PDF download (`matrix`, `quarterly`, or `monthly`) with `Cache-Control: no-store, private`. |
 | `GET` | `/up` | — | — | Built-in Laravel health check endpoint. |
 
+Calendar `.ics` export is intentionally browser-only: use **Style & workspace settings → Export .ics**. The generated file contains all currently active events and loaded holiday overlays for the selected year and is never uploaded to the application.
+
 ---
 
 ## Database Schema
@@ -228,6 +240,7 @@ resources/
 ├── css/app.css                              # Theme styles, responsive workspace, dialogs, animations
 ├── js/
 │   ├── app.js                               # Alpine.js `plannerApp` component & browser interactions
+│   ├── calendar-export.js                   # Local RFC 5545 `.ics` calendar generator
 │   └── planner-state.js                     # Pure state normalization, validation, & backup logic
 └── views/
     ├── layouts/app.blade.php
@@ -237,7 +250,9 @@ routes/
 └── web.php                                  # Application routes
 tests/
 ├── Feature/PlannerTest.php                  # HTTP, privacy, validation, preset, and PDF export tests
-└── js/planner-state.test.js                 # Node.js unit tests for state & backup normalization
+└── js/
+    ├── planner-state.test.js                 # Node.js state & backup normalization tests
+    └── calendar-export.test.js                # RFC 5545 calendar export tests
 ```
 
 ---

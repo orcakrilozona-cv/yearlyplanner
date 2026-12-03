@@ -21,6 +21,19 @@ class PlannerTest extends TestCase
         $response->assertSee('Yearly Planner');
         $response->assertSee('Executive Minimalist');
         $response->assertSee('Christmas');
+        $response->assertSee("openDialog('backup-dialog')", false);
+        $response->assertSee('id="backup-dialog"', false);
+
+        $html = $response->getContent();
+        $styleStart = strpos($html, 'id="style-dialog"');
+        $backupStart = strpos($html, 'id="backup-dialog"');
+        $this->assertNotFalse($styleStart);
+        $this->assertNotFalse($backupStart);
+        $this->assertLessThan($backupStart, $styleStart);
+        $styleSection = substr($html, $styleStart, $backupStart - $styleStart);
+        $this->assertStringNotContainsString('Local backup &amp; reset', $styleSection);
+        $this->assertStringNotContainsString('downloadBackup', $styleSection);
+        $this->assertStringNotContainsString('requestClearAll', $styleSection);
     }
 
     public function test_holiday_presets_are_read_only_json(): void
@@ -78,6 +91,37 @@ class PlannerTest extends TestCase
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
             ->assertHeader('Content-Security-Policy');
+    }
+
+    public function test_export_requires_a_csrf_token_outside_the_test_bypass(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->app->detectEnvironment(static fn (): string => 'local');
+
+        $this->withMiddleware()->post('/export/pdf', [
+            'year' => 2025,
+            'week_start' => 'monday',
+            'theme' => 'executive-minimalist',
+            'layout' => 'matrix',
+            'paper_size' => 'A4',
+            'orientation' => 'landscape',
+        ])->assertStatus(419);
+    }
+
+    public function test_export_accepts_a_session_csrf_token(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->get('/');
+        $token = session()->token();
+
+        $this->withMiddleware()->withHeader('X-CSRF-TOKEN', $token)->post('/export/pdf', [
+            'year' => 2025,
+            'week_start' => 'monday',
+            'theme' => 'executive-minimalist',
+            'layout' => 'matrix',
+            'paper_size' => 'A4',
+            'orientation' => 'landscape',
+        ])->assertOk();
     }
 
     public function test_export_rate_limit_returns_json_429(): void

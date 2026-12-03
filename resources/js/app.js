@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { buildCalendarIcs } from './calendar-export';
 import {
     MAX_BACKUP_BYTES,
     MAX_YEAR,
@@ -156,13 +157,14 @@ Alpine.data('plannerApp', (config = {}) => ({
         window.addEventListener('storage', this.handleStorageEvent.bind(this));
 
         this.$nextTick(() => {
-            ['plan-dialog', 'entries-dialog', 'style-dialog', 'event-dialog', 'confirm-clear-dialog'].forEach((id) => {
+            ['plan-dialog', 'entries-dialog', 'style-dialog', 'backup-dialog', 'event-dialog', 'confirm-clear-dialog'].forEach((id) => {
                 wireDialogEnhancements(document.getElementById(id), () => {
                     if (this.activeDialog === id) {
+                        const focusTarget = this.dialogFocusTarget;
                         this.activeDialog = '';
-                        if (this.dialogFocusTarget?.isConnected) {
-                            this.dialogFocusTarget.focus();
-                            this.dialogFocusTarget = null;
+                        this.dialogFocusTarget = null;
+                        if (focusTarget?.isConnected) {
+                            requestAnimationFrame(() => focusTarget.focus());
                         }
                         if (this.pendingToast) {
                             const pendingToast = this.pendingToast;
@@ -443,10 +445,11 @@ Alpine.data('plannerApp', (config = {}) => ({
             return;
         }
         if (this.activeDialog === id) {
+            const focusTarget = this.dialogFocusTarget;
             this.activeDialog = '';
-            if (this.dialogFocusTarget?.isConnected) {
-                this.dialogFocusTarget.focus();
-                this.dialogFocusTarget = null;
+            this.dialogFocusTarget = null;
+            if (focusTarget?.isConnected) {
+                requestAnimationFrame(() => focusTarget.focus());
             }
         }
     },
@@ -500,6 +503,23 @@ Alpine.data('plannerApp', (config = {}) => ({
         anchor.click();
         URL.revokeObjectURL(url);
         this.showToast('Backup downloaded to your device.');
+    },
+
+    downloadCalendar() {
+        const ics = buildCalendarIcs({
+            year: this.state.year,
+            title: this.state.title,
+            events: this.activeEvents,
+            holidays: this.state.holidays,
+        });
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `yearly-planner-${this.state.year}.ics`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        this.showToast('Calendar file downloaded. Import the .ics file into your calendar app.');
     },
 
     restoreBackup(event) {

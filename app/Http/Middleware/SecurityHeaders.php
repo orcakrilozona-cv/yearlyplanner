@@ -33,17 +33,19 @@ final class SecurityHeaders
     {
         $isLocal = app()->isLocal();
         $viteSources = $isLocal ? ' http://127.0.0.1:5173 http://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5173' : '';
+        $cloudflareScriptSources = ' https://static.cloudflareinsights.com';
+        $cloudflareConnectSources = ' https://cloudflareinsights.com https://*.cloudflareinsights.com';
         $inlineScripts = $isLocal ? " 'unsafe-inline'" : '';
 
         return implode('; ', [
             "default-src 'self'",
             "base-uri 'self'",
-            'connect-src \'self\''.$viteSources,
+            'connect-src \'self\''.$viteSources.$cloudflareConnectSources,
             "font-src 'self' https://fonts.bunny.net",
             "frame-ancestors 'none'",
             "img-src 'self' data:",
             "object-src 'none'",
-            "script-src 'self' 'unsafe-eval'".$inlineScripts.$viteSources,
+            "script-src 'self' 'unsafe-eval'".$inlineScripts.$viteSources.$cloudflareScriptSources,
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net".$viteSources,
         ]);
     }

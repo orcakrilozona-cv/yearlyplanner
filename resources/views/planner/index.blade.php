@@ -75,6 +75,10 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
                     <span>Style</span>
                 </button>
+                <button type="button" class="button button-ghost" @click="openDialog('backup-dialog')" title="Local backup, calendar export &amp; reset">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Backup</span>
+                </button>
             </div>
 
             <div class="search-box">
@@ -127,6 +131,10 @@
             <button type="button" class="button button-soft" @click="openDialog('style-dialog')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
                 <span>Style</span>
+            </button>
+            <button type="button" class="button button-soft" @click="openDialog('backup-dialog')" title="Local backup, calendar export &amp; reset">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Backup</span>
             </button>
         </div>
         <div class="mobile-controls-row">
@@ -614,11 +622,11 @@
         </div>
     </dialog>
 
-    <!-- MODAL 3: STYLE, PRINT & BACKUP (lighter backdrop so theme shifts show live behind it) -->
+    <!-- MODAL 3: STYLE & PRINT (lighter backdrop so theme shifts show live behind it) -->
     <dialog id="style-dialog" class="planner-dialog planner-dialog--wide planner-dialog--live" closedby="any" aria-labelledby="style-modal-title">
         <div class="modal-header">
             <div>
-                <p class="modal-date-kicker">Appearance, print &amp; local data</p>
+                <p class="modal-date-kicker">Appearance &amp; print layout</p>
                 <h1 id="style-modal-title">Style &amp; workspace settings</h1>
             </div>
             <button type="button" class="icon-button dialog-close" @click="closeDialog('style-dialog')" aria-label="Close style dialog">×</button>
@@ -643,41 +651,29 @@
                 </div>
             </div>
 
-            <div class="field-grid">
-                <div class="modal-card-box">
-                    <label class="control-label">Canvas &amp; PDF layout</label>
-                    <div class="segmented" style="grid-template-columns: repeat(3, 1fr); margin-bottom: .75rem;">
-                        <button type="button" :class="{ active: state.layout === 'matrix' }" @click="setLayout('matrix')">Matrix</button>
-                        <button type="button" :class="{ active: state.layout === 'quarterly' }" @click="setLayout('quarterly')">Quarterly</button>
-                        <button type="button" :class="{ active: state.layout === 'monthly' }" @click="setLayout('monthly')">Monthly</button>
-                    </div>
-                    <div class="field-grid">
-                        <div>
-                            <label class="control-label sub" for="paper-size">Paper</label>
-                            <select id="paper-size" class="select-field" x-model="state.paperSize">
-                                <option value="A4">A4</option>
-                                <option value="A3">A3</option>
-                                <option value="Letter">Letter</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="control-label sub" for="orientation">Orientation</label>
-                            <select id="orientation" class="select-field" x-model="state.orientation">
-                                <option value="landscape">Landscape</option>
-                                <option value="portrait">Portrait</option>
-                            </select>
-                        </div>
-                    </div>
+            <div class="modal-card-box">
+                <label class="control-label">Canvas &amp; PDF layout</label>
+                <div class="segmented" style="grid-template-columns: repeat(3, 1fr); margin-bottom: .75rem;">
+                    <button type="button" :class="{ active: state.layout === 'matrix' }" @click="setLayout('matrix')">Matrix</button>
+                    <button type="button" :class="{ active: state.layout === 'quarterly' }" @click="setLayout('quarterly')">Quarterly</button>
+                    <button type="button" :class="{ active: state.layout === 'monthly' }" @click="setLayout('monthly')">Monthly</button>
                 </div>
-
-                <div class="modal-card-box">
-                    <label class="control-label">Local backup &amp; reset</label>
-                    <div class="button-row" style="margin-bottom: .65rem;">
-                        <button type="button" class="button button-soft" style="flex: 1;" @click="downloadBackup">Download JSON</button>
-                        <label class="button button-soft" style="flex: 1;" for="restore-file">Restore JSON</label>
+                <div class="field-grid">
+                    <div>
+                        <label class="control-label sub" for="paper-size">Paper</label>
+                        <select id="paper-size" class="select-field" x-model="state.paperSize">
+                            <option value="A4">A4</option>
+                            <option value="A3">A3</option>
+                            <option value="Letter">Letter</option>
+                        </select>
                     </div>
-                    <button type="button" class="button button-danger button-full" @click="requestClearAll">Reset / clear all data</button>
-                    <p class="helper-copy">Your planner lives in this browser only. PDF export temporarily sends selected planner data to the server for rendering and does not retain it as planner content. Export a backup before clearing it.</p>
+                    <div>
+                        <label class="control-label sub" for="orientation">Orientation</label>
+                        <select id="orientation" class="select-field" x-model="state.orientation">
+                            <option value="landscape">Landscape</option>
+                            <option value="portrait">Portrait</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
@@ -688,7 +684,41 @@
         </div>
     </dialog>
 
-    <!-- MODAL 4: DAY & EVENT INSPECTOR -->
+    <!-- MODAL 4: LOCAL BACKUP & RESET -->
+    <dialog id="backup-dialog" class="planner-dialog" closedby="any" aria-labelledby="backup-modal-title">
+        <div class="modal-header">
+            <div>
+                <p class="modal-date-kicker">Local browser data</p>
+                <h1 id="backup-modal-title">Local backup &amp; reset</h1>
+            </div>
+            <button type="button" class="icon-button dialog-close" @click="closeDialog('backup-dialog')" aria-label="Close backup dialog">×</button>
+        </div>
+
+        <div class="modal-sections">
+            <div class="modal-card-box">
+                <label class="control-label">Backup, restore &amp; calendar export</label>
+                <div class="backup-actions-row">
+                    <button type="button" class="button button-soft" @click="downloadBackup">Download JSON</button>
+                    <button type="button" class="button button-soft" @click="downloadCalendar">Export .ics</button>
+                    <label class="button button-soft" for="restore-file" tabindex="0" @keydown.enter.prevent="$el.click()" @keydown.space.prevent="$el.click()">Restore JSON</label>
+                </div>
+                <p class="helper-copy" style="margin-top: 0;">Calendar export downloads an importable .ics file locally so you can import planned events and loaded holidays into Google Calendar, Apple Calendar, Outlook, or another compatible calendar.</p>
+            </div>
+
+            <div class="modal-card-box">
+                <label class="control-label">Reset workspace</label>
+                <button type="button" class="button button-danger button-full" @click="requestClearAll">Reset / clear all data</button>
+                <p class="helper-copy">Your planner lives in this browser only. PDF export temporarily sends selected planner data to the server for rendering and does not retain it as planner content. Export a backup before clearing it.</p>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <span class="helper-copy" style="margin:0;">Changes save automatically to this browser.</span>
+            <button type="button" class="button button-primary" @click="closeDialog('backup-dialog')">Done</button>
+        </div>
+    </dialog>
+
+    <!-- MODAL 5: DAY & EVENT INSPECTOR -->
     <dialog id="event-dialog" class="planner-dialog" closedby="any" aria-labelledby="event-modal-title">
         <div class="modal-header">
             <div>
@@ -796,7 +826,7 @@
         </form>
     </dialog>
 
-    <!-- MODAL 5: CONFIRM CLEAR -->
+    <!-- MODAL 6: CONFIRM CLEAR -->
     <dialog id="confirm-clear-dialog" class="planner-dialog planner-dialog--sm" closedby="any" aria-labelledby="confirm-clear-title">
         <div class="modal-header">
             <div>
