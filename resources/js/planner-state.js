@@ -210,12 +210,18 @@ export function normalizePlannerState(input, defaults) {
     const source = input && typeof input === 'object' ? input : {};
     const categories = normalizeCategories(source.categories, defaults.categories);
     const events = normalizeEvents(source.events, categories);
+    const fallbackWeekStart = defaults.weekStart === 'monday' ? 'monday' : 'sunday';
+    const hasPreset = Object.prototype.hasOwnProperty.call(source, 'holidayPreset')
+        || Object.prototype.hasOwnProperty.call(source, 'holiday_preset');
+    const rawPreset = hasPreset
+        ? (Object.prototype.hasOwnProperty.call(source, 'holidayPreset') ? source.holidayPreset : source.holiday_preset)
+        : (typeof defaults.holidayPreset === 'string' ? defaults.holidayPreset : '');
 
     return {
         ...defaults,
         language: source.language === 'my' ? 'my' : (defaults.language === 'my' ? 'my' : 'en'),
         year: normalizeYear(source.year, defaults.year),
-        weekStart: source.weekStart === 'sunday' ? 'sunday' : 'monday',
+        weekStart: source.weekStart === 'monday' || source.weekStart === 'sunday' ? source.weekStart : fallbackWeekStart,
         title: cleanText(source.title, 120) || defaults.title,
         subtitle: cleanText(source.subtitle, 180) || defaults.subtitle,
         owner: cleanText(source.owner, 120),
@@ -232,10 +238,7 @@ export function normalizePlannerState(input, defaults) {
         categories,
         events: groupEvents(events),
         holidays: normalizeHolidays(source.holidays, normalizeYear(source.year, defaults.year)),
-        holidayPreset: typeof (source.holidayPreset || source.holiday_preset) === 'string'
-            && PRESET_PATTERN.test(source.holidayPreset || source.holiday_preset)
-            ? (source.holidayPreset || source.holiday_preset)
-            : '',
+        holidayPreset: typeof rawPreset === 'string' && PRESET_PATTERN.test(rawPreset) ? rawPreset : '',
     };
 }
 

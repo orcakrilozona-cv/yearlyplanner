@@ -273,7 +273,7 @@ Alpine.data('plannerApp', (config = {}) => ({
     state: {
         language: 'en',
         year: new Date().getFullYear(),
-        weekStart: 'monday',
+        weekStart: 'sunday',
         title: 'The year, intentionally arranged.',
         subtitle: 'A clear view of what matters, with room for the work in between.',
         owner: '',
@@ -292,7 +292,7 @@ Alpine.data('plannerApp', (config = {}) => ({
         ],
         events: {},
         holidays: [],
-        holidayPreset: '',
+        holidayPreset: 'mm',
     },
     eventDraft: {
         date: '', endDate: '', title: '', details: '', categoryId: 'work',
@@ -316,6 +316,9 @@ Alpine.data('plannerApp', (config = {}) => ({
         });
         this.applyTheme();
         this.applyLanguage();
+        if (this.state.holidayPreset) {
+            this.loadHolidays({ silent: true });
+        }
         window.addEventListener('storage', this.handleStorageEvent.bind(this));
 
         this.$nextTick(() => {
@@ -1183,7 +1186,8 @@ Alpine.data('plannerApp', (config = {}) => ({
         this.editingField = null;
     },
 
-    async loadHolidays() {
+    async loadHolidays(options = {}) {
+        const silent = Boolean(options?.silent);
         const presetCode = this.state.holidayPreset;
         const year = Number(this.state.year);
         this.holidayRequestController?.abort();
@@ -1217,14 +1221,18 @@ Alpine.data('plannerApp', (config = {}) => ({
             if (requestSequence !== this.holidayRequestSequence || presetCode !== this.state.holidayPreset || year !== Number(this.state.year)) return;
             this.holidayCache[`${presetCode}:${year}`] = preset;
             this.state.holidays = normalizeHolidays(preset.items, year);
-            const displayPresetName = this.state.language === 'my' && PRESET_MY_TRANSLATIONS[preset.code]
-                ? PRESET_MY_TRANSLATIONS[preset.code].name
-                : preset.name;
-            this.showToast(this.t('toastHolidayAdded', { name: displayPresetName }));
+            if (!silent) {
+                const displayPresetName = this.state.language === 'my' && PRESET_MY_TRANSLATIONS[preset.code]
+                    ? PRESET_MY_TRANSLATIONS[preset.code].name
+                    : preset.name;
+                this.showToast(this.t('toastHolidayAdded', { name: displayPresetName }));
+            }
         } catch (error) {
             if (error.name !== 'AbortError' && requestSequence === this.holidayRequestSequence) {
                 this.state.holidays = [];
-                this.showToast(error.message || this.t('toastHolidaysFailed'));
+                if (!silent) {
+                    this.showToast(error.message || this.t('toastHolidaysFailed'));
+                }
             }
         } finally {
             if (requestSequence === this.holidayRequestSequence) {

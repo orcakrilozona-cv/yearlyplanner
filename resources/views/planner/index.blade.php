@@ -767,7 +767,7 @@
                     <select id="holiday-preset" class="select-field" x-model="state.holidayPreset" @change="loadHolidays()" :aria-busy="presetLoading">
                         <option value="" x-text="t('noOverlay')">No overlay</option>
                         <template x-for="preset in holidayPresets" :key="preset.code">
-                            <option :value="preset.code" x-text="presetLabel(preset)"></option>
+                            <option :value="preset.code" :selected="state.holidayPreset === preset.code" x-text="presetLabel(preset)"></option>
                         </template>
                     </select>
                     <p class="helper-copy" x-show="presetLoading" role="status" x-text="t('loadingPreset', { year: state.year })"></p>

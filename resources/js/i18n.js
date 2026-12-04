@@ -230,8 +230,8 @@ export const TRANSLATIONS = {
         yearlyFocusEmpty: 'အစီအစဉ် မီနူးတွင် အဓိကဦးတည်ချက် ထည့်သွင်းပါ။',
         generalNotes: 'အထွေထွေ မှတ်စုများ',
         generalNotesEmpty: 'အသုံးဝင်သော အချက်အလက်များကို ဤနေရာတွင် မှတ်သားထားပါ။',
-        keyMilestones: 'အဓိက မှတ်တိုင်များ',
-        keyMilestonesEmpty: 'ဦးတည်ရောက်ရှိလိုသော အချိန်မှတ်တိုင်များကို မှတ်သားပါ။',
+        keyMilestones: 'အဓိက ပန်းတိုင်များ',
+        keyMilestonesEmpty: 'တစ်နှစ်အတွင်း ရောက်ရှိလိုသော အဓိက ပန်းတိုင်များကို မှတ်သားပါ။',
         categoriesLabel: 'အမျိုးအစားများ:',
         publicHolidays: 'အများပြည်သူ ရုံးပိတ်ရက်များ',
         showAll: 'အားလုံးပြမည်',
@@ -285,7 +285,7 @@ export const TRANSLATIONS = {
         descriptionPlaceholder: 'ဤနှစ်အတွက် အကြောင်းအရာ...',
         yearlyNotesLabel: 'တစ်နှစ်တာ အထွေထွေ မှတ်စုများ',
         yearlyNotesPlaceholder: 'အသုံးဝင်သော တစ်နှစ်တာ အချက်အလက်များကို သိမ်းဆည်းထားပါ။',
-        yearlyMilestonesLabel: 'တစ်နှစ်တာ အဓိက မှတ်တိုင်များ',
+        yearlyMilestonesLabel: 'တစ်နှစ်တာ အဓိက ပန်းတိုင်များ',
         yearlyMilestonesPlaceholder: 'တစ်နှစ်အတွင်း အမှတ်တရ ဖြစ်ရပ်များနှင့် ပန်းတိုင်များ။',
         autoSaveNote: 'ပြောင်းလဲမှုများကို ဤဘရောက်ဇာတွင် အလိုအလျောက် သိမ်းဆည်းပါသည်။',
         done: 'ပြီးပါပြီ',
@@ -440,5 +440,5 @@ export const HOLIDAY_MY_TITLES = {
 export const CATEGORY_MY_DEFAULTS = {
     Work: 'အလုပ်',
     Personal: 'ကိုယ်ရေးကိုယ်တာ',
-    Milestones: 'မှတ်တိုင်များ',
+    Milestones: 'ပန်းတိုင်များ',
 };

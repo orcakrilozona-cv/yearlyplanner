@@ -422,7 +422,7 @@ class PlannerTest extends TestCase
                 'owner' => 'မောင်မောင်',
                 'vision' => 'တစ်နှစ်တာ အဓိကဦးတည်ချက်',
                 'notes' => 'အထွေထွေ မှတ်စုများ',
-                'milestones' => 'အဓိက မှတ်တိုင်များ',
+                'milestones' => 'အဓိက ပန်းတိုင်များ',
                 'monthly_notes' => [
                     '01' => [
                         'focus' => 'ဇန်နဝါရီလ ဦးတည်ချက်',

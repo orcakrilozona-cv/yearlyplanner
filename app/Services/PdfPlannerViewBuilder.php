@@ -92,7 +92,7 @@ final class PdfPlannerViewBuilder
             ->all();
 
         $year = (int) $planner['year'];
-        $weekStart = ($planner['week_start'] ?? 'monday') === 'sunday' ? 'sunday' : 'monday';
+        $weekStart = ($planner['week_start'] ?? 'sunday') === 'monday' ? 'monday' : 'sunday';
         $weekdays = $weekStart === 'monday' ? $translations['weekdays_monday'] : $translations['weekdays_sunday'];
         $weekendCols = $weekStart === 'monday' ? [5, 6] : [0, 6];
 

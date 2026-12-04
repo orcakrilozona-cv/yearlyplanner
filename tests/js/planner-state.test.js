@@ -14,7 +14,7 @@ import {
 
 const defaults = {
     year: 2026,
-    weekStart: 'monday',
+    weekStart: 'sunday',
     title: 'Planner',
     subtitle: 'Subtitle',
     owner: '',
@@ -29,7 +29,7 @@ const defaults = {
     categories: DEFAULT_CATEGORIES,
     events: {},
     holidays: [],
-    holidayPreset: '',
+    holidayPreset: 'mm',
 };
 
 test('validates real dates and leap-year month boundaries', () => {
@@ -108,4 +108,14 @@ test('normalizes language, monthlyNotes, and quarterlyNotes safely', () => {
     assert.deepEqual(state.monthlyNotes['01'], { focus: 'Focus Jan', goals: 'Goal 1', notes: 'Note 1' });
     assert.deepEqual(state.monthlyNotes['12'], { focus: '', goals: '', notes: '' });
     assert.deepEqual(state.quarterlyNotes.Q1, { focus: 'Q1 Focus', notes: 'Q1 Note' });
+});
+
+test('defaults weekStart to sunday and holidayPreset to mm while preserving explicit choices', () => {
+    const fresh = normalizePlannerState({}, defaults);
+    assert.equal(fresh.weekStart, 'sunday');
+    assert.equal(fresh.holidayPreset, 'mm');
+
+    const explicitNoOverlay = normalizePlannerState({ weekStart: 'monday', holidayPreset: '' }, defaults);
+    assert.equal(explicitNoOverlay.weekStart, 'monday');
+    assert.equal(explicitNoOverlay.holidayPreset, '');
 });

@@ -58,7 +58,7 @@ final class PlannerTranslations
         return match ($name) {
             'Work' => 'အလုပ်',
             'Personal' => 'ကိုယ်ရေးကိုယ်တာ',
-            'Milestones' => 'မှတ်တိုင်များ',
+            'Milestones' => 'ပန်းတိုင်များ',
             default => $name,
         };
     }
@@ -153,7 +153,7 @@ final class PlannerTranslations
                     'monthly_spreads_suffix' => '၁၂ လ စာမျက်နှာများ',
                     'yearly_focus' => 'တစ်နှစ်တာ အဓိကဦးတည်ချက်',
                     'general_notes' => 'အထွေထွေ မှတ်စုများ',
-                    'key_milestones' => 'အဓိက မှတ်တိုင်များ',
+                    'key_milestones' => 'အဓိက ပန်းတိုင်များ',
                     'year_at_a_glance' => 'တစ်နှစ်တာ အကျဉ်းချုပ် · ၁၂ လ စာမျက်နှာများ',
                     'month_label' => 'လ',
                     'month_focus' => 'ယခုလ၏ အဓိကဦးတည်ချက်',
