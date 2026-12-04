@@ -124,6 +124,70 @@ php artisan serve
 
 For hot-reloading during development, run `npm run dev` alongside `php artisan serve` (or use `composer run dev`).
 
+### Automated deployment
+
+The executable [`deploy.sh`](deploy.sh) updates a checked-out release from Git and runs the required Composer, npm, and Laravel commands automatically:
+
+```sh
+./deploy.sh
+```
+
+The default workflow is:
+
+1. Verify Git, PHP, Composer, npm, `.env`, `composer.lock`, and `package-lock.json`.
+2. Require the configured branch (`main` by default), a clean worktree, and a fast-forward-only update.
+3. Run `git fetch --prune` and `git pull --ff-only`.
+4. Optionally run `composer audit` and `npm audit`.
+5. Enable Laravel maintenance mode.
+6. Run `composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader`.
+7. Run `npm ci --include=dev --ignore-scripts` and `npm run build`.
+8. Run `php artisan optimize:clear`.
+9. Run `php artisan migrate --force`.
+10. Run `php artisan db:seed --force` by default.
+11. Create `public/storage` when needed.
+12. Run `php artisan optimize`.
+13. Optionally restart queue workers.
+14. Leave maintenance mode and optionally check the configured health endpoint.
+
+The script uses `set -Eeuo pipefail`, refuses tracked or unexpected untracked changes by default, does not execute npm lifecycle scripts during deployment, and restores normal application mode if a deployment command fails.
+
+Optional environment variables:
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `DEPLOY_REMOTE` | `origin` | Git remote to update from. |
+| `DEPLOY_BRANCH` | `main` | Branch to deploy. |
+| `DEPLOY_ALLOW_DIRTY` | `false` | Set to `true` only when intentionally deploying with local changes. |
+| `RUN_DB_SEED` | `true` | Set to `false` to skip `db:seed --force`. |
+| `RUN_STORAGE_LINK` | `true` | Set to `false` to skip `storage:link`. |
+| `RESTART_QUEUE_WORKERS` | `false` | Set to `true` to run `php artisan queue:restart`. |
+| `RUN_SECURITY_AUDIT` | `false` | Set to `true` to run Composer and npm audits before maintenance mode. |
+| `DEPLOY_HEALTHCHECK_URL` | empty | Optional URL such as `https://planner.example.com/up` checked after deployment. |
+
+Example:
+
+```sh
+RUN_SECURITY_AUDIT=true \\
+RESTART_QUEUE_WORKERS=true \\
+DEPLOY_HEALTHCHECK_URL=https://planner.example.com/up \\
+./deploy.sh
+```
+
+Do not put secrets in command history or in the script. Keep database credentials, application keys, and service credentials in the server environment or secret manager.
+
+### Cache migration after Laravel 13 upgrades
+
+Laravel 13 disables arbitrary class unserialization from cache by default. Yearly Planner therefore caches active planner themes as plain arrays under the versioned key `planner:themes:v3`; it does not cache Eloquent models or collections. This avoids incomplete-object errors from older serialized cache entries such as `planner:themes:v2`.
+
+After a manual deployment or Laravel/framework upgrade, refresh the framework caches:
+
+```sh
+php artisan optimize:clear
+php artisan optimize
+```
+
+The automated deployment script runs these commands automatically. Do not enable arbitrary cache class unserialization to work around stale entries; deploy the primitive-array cache contract instead.
+
 ---
 
 ## Production Installation
@@ -132,7 +196,8 @@ For hot-reloading during development, run `npm run dev` alongside `php artisan s
 
 ```sh
 composer install --no-dev --optimize-autoloader
-npm ci --ignore-scripts
+# Vite requires the development dependencies to compile the production bundle.
+npm ci --include=dev --ignore-scripts
 npm run build
 ```
 
@@ -259,6 +324,7 @@ resources/
     └── pdf/                                 # mPDF templates for matrix, quarterly, and monthly layouts
 routes/
 └── web.php                                  # Application routes
+deploy.sh                                    # Fast-forward Git pull and automated deployment
 tests/
 ├── Feature/PlannerTest.php                  # HTTP, privacy, validation, preset, and PDF export tests
 └── js/
